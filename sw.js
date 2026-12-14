@@ -1,6 +1,6 @@
 // IRONFORM service worker: lets the app open offline. The page itself is fetched fresh when online,
 // so a new version on Netlify reaches every phone. Sync requests to Google are never touched.
-const CACHE = 'ironform-v33-3';
+const CACHE = 'ironform-v33-4';
 const MPCACHE = 'ironform-mp-1400';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

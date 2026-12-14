@@ -4351,6 +4351,21 @@ window.T33={open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose
 })();
 
 
+/* ═══ v33: share the family setup link (built on this phone from its own sync settings) ═══ */
+(function(){
+ const GH='https://bryan829bc.github.io/ironform-family/';
+ window.shareSyncLink=async function(){
+  const c=syncCfg();if(!c.url||!c.code){showToast('呢部手機未連接同步');return;}
+  const link=GH+'#sync='+c.url+'&code='+encodeURIComponent(c.code);
+  const text='IRONFORM 全家同步：用自己部手機撳呢條連結一次，揀返自己個名就得。';
+  try{if(navigator.share){await navigator.share({title:'IRONFORM',text,url:link});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(text+'\n'+link);showToast('已複製設定連結 ✓','ok');}
+  catch(e){prompt('複製呢條設定連結：',link);}
+ };
+ const orig=renderSyncLine;
+ window.renderSyncLine=renderSyncLine=function(){orig();const el=$('syncLine');if(el&&syncCfg().url&&!el.querySelector('.sync-share'))el.insertAdjacentHTML('beforeend','<button class="sync-btn sync-share" onclick="shareSyncLink()">🔗 分享</button>');};
+})();
+
 startupFamily();
 </script>
 </body>
