@@ -762,6 +762,18 @@ html.t33-lock,html.t33-lock body{overflow:hidden !important;overscroll-behavior:
 .toast{bottom:calc(96px + env(safe-area-inset-bottom)) !important;}
 .mobile-log-fab{bottom:calc(14px + env(safe-area-inset-bottom)) !important;}
 html.t33-lock .install-bar,html.t33-lock .mobile-log-fab,html.t33-lock .toast{display:none !important}
+/* v33.5: back buttons, "right form" list, setup captions */
+.t33-back{font-size:30px;font-weight:700;line-height:1;padding-bottom:3px;}
+.t33-ttop .t33-back{pointer-events:auto;display:inline-flex;vertical-align:middle;margin-right:8px;background:#000000a0;}
+.t33-keys{margin-top:10px;max-width:230px;background:#000000a0;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;}
+.t33-kt{font-size:12px;color:#a9b6d3;font-weight:700;letter-spacing:.04em;}
+.t33-ki{font-size:15px;font-weight:700;color:#e8eefc;padding-left:20px;position:relative;transition:color .2s;}
+.t33-ki::before{content:'✓';position:absolute;left:0;color:#3ddc97;}
+.t33-ki.bad{color:#ff6b6b;}.t33-ki.bad::before{content:'✗';color:#ff4646;}
+.t33-cap{white-space:pre-line;}
+.t33-card{position:relative;}
+.t33-ovx{position:absolute;top:10px;right:10px;font-size:18px;}
+@media (max-height:520px){.t33-keys{display:none!important;}}
 
 </style>
 </head>
@@ -3404,10 +3416,19 @@ function feats(S){
  F.ankleLift=Math.abs(P('la').y-P('ra').y)/F.leg;F.ankleUp=P('la').y<P('ra').y?'L':'R';
  // heels (side view): heel above toe = up on toes
  F.heelUp=((P(near+'f').y-P(near+'he').y)+0)/Math.max(10,dist(n('k'),n('a')));
+ // stance: ankle width over shoulder width, both measured across the body (world, metres)
+ { const aw=Math.abs(lat(Wd('la'))-lat(Wd('ra'))),sw=Math.abs(lat(Wd('ls'))-lat(Wd('rs')));F.stance3=sw>0.12?aw/sw:F.AW/Math.max(10,F.SW);}
+ // side view (near side, 2D): torso and shin lean from upright, upper-back rounding, balance over the foot
+ F.torsoF2=fromVert(n('h'),n('s'));F.shin2=fromVert(n('a'),n('k'));
+ F.earOk=V(near+'ear')>=0.5;F.hunch2=F.earOk?180-ang2(n('ear'),n('s'),n('h')):0;
+ { const he=n('he'),to=n('f'),dir=Math.sign(to.x-he.x)||1,fl=Math.max(Math.abs(to.x-he.x),F.leg*0.1);
+   const h=n('h'),sh=n('s'),k=n('k'),an=n('a'),ea=F.earOk?n('ear'):sh;const com=((h.x+sh.x)/2)*0.43+ea.x*0.08+((n('e').x+n('w').x)/2)*0.12+((h.x+k.x)/2)*0.2+((k.x+an.x)/2)*0.12+((he.x+to.x)/2)*0.05;F.bal=(com-(he.x+to.x)/2)*dir/fl;F.footOk=V(near+'he')>=0.5&&V(near+'f')>=0.5;}
+ // hands: how far below the shoulders (in torso lengths); goblet hold sits about 0.2 to 0.5
+ F.handLow=((P('lw').y+P('rw').y)/2-sm.y)/F.T;
  return F;
 }
 /* map short side names in the near-side helper */
-I.lf=31;I.rf=32;I.lhe=29;I.rhe=30;
+I.lf=31;I.rf=32;I.lhe=29;I.rhe=30;I.lear=7;I.rear=8;
 
 /* ═══ spoken comments (every line here becomes a recorded clip) ═══ */
 const SAY={
@@ -3436,25 +3457,44 @@ const SAY={
  twistShoulder:'轉身用膊頭帶，唔好淨係郁手',
  good1:'好，呢下啱喇',good2:'好好，保持住',good3:'做得好，就係咁',
  pullFull:'慢慢放低到手伸直',pullHigher:'拉高啲，下巴過槓',
- deadbugSlow:'慢慢伸，腰貼實地'
+ deadbugSlow:'慢慢伸，腰貼實地',
+ stanceNarrow:'兩隻腳再企開啲，同膊頭差唔多闊',stanceWide:'兩隻腳企得太開，收窄少少，同膊頭差唔多闊',
+ roundBack:'唔好寒背，胸口挺起，膊頭向後',weightToes:'重心太前，放返落腳掌中間',weightHeels:'重心太後，放返落腳掌中間',
+ heelsUp:'腳踭離咗地，踩實腳踭，重心放中間',gobletLow:'啞鈴攬實喺心口，唔好跌落嚟',
+ breathIn:'吸氣，收緊個肚，慢慢落',breathUp:'呼氣，發力企返起身',breathPush:'呼氣，推返上去',breathWork:'發力嗰陣呼氣',
+ setStance:'兩隻腳企開，同膊頭差唔多闊，腳尖微微向外',setGoblet:'啞鈴攬實喺心口，手踭向下',
+ setBrace:'吸一啖氣，收緊個肚，好似準備俾人打一拳咁',setShoulders:'膊頭向後向下，夾少少肩胛骨，胸口挺起',
+ setFoot:'重心放喺腳掌中間，腳踭唔好離地',setPlank:'手放喺膊頭下面，由頭到腳成條直線',
+ setHinge:'屁股向後推，背部打直，膝頭微屈',setLunge:'上身企直，前腳成隻腳掌踩實',
+ setElbows:'手踭貼住個身，膊頭放鬆',setBridge:'腳踭踩實地，夾實屁股先推上去',setTall:'企直，眼望前面'
 };
 
 /* ═══ analysers ═══
    mode 'down': the signal drops during the work (e.g. knee angle in a squat); 'up': it rises.
    lo/hi: the two ends. faults: {k:comment key or fn(F)→key, ph:'bot'|'top'|'all', t:F=>bool|'L'|'R', sev, j:[joints to mark]} */
-const KN=['lk','rk'],HP=['lh','rh'],SH=['ls','rs'],EL=['le','re'],WR=['lw','rw'];
-const caveFault={ph:'bot',sev:3,j:KN,t:F=>{if(F.view==='side')return false;const L=F.caveL>0.2,R=F.caveR>0.2;return L&&R?'B':L?'L':R?'R':false;},k:s=>({L:'caveL',R:'caveR',B:'caveB'})[s]};
-const shiftFault={ph:'bot',sev:2,j:HP,t:F=>F.view!=='side'&&Math.abs(F.shift)>0.3?F.lr(F.shift):false,k:s=>s==='L'?'shiftL':'shiftR'};
-const shFault={ph:'all',sev:1,j:SH,t:F=>F.view!=='side'&&Math.abs(F.shTiltW)>8?F.lr(F.shTiltW):false,k:s=>s==='L'?'shTiltL':'shTiltR'};
-const leanFault={ph:'all',sev:2,j:SH,t:F=>F.view!=='side'&&Math.abs(F.lean3)>0.17?F.lr(F.lean3):false,k:s=>s==='L'?'leanL':'leanR'};
-const pelvisFault={ph:'all',sev:2,j:HP,t:F=>F.view!=='side'&&Math.abs(F.hipTiltW)>7?F.lr(F.hipTiltW):false,k:s=>s==='L'?'pelvisL':'pelvisR'};
+const KN=['lk','rk'],HP=['lh','rh'],SH=['ls','rs'],EL=['le','re'],WR=['lw','rw'],FT=['la','ra'];
+/* a three-quarter view (~0.33-0.5) reads both ways badly, so it gets neither set of checks */
+const frontish=F=>F.vr==null?F.view==='front':F.vr>0.5,sideish=F=>F.vr==null?F.view==='side':F.vr<0.33;
+const caveFault={ph:'bot',sev:3,j:KN,t:F=>{if(!frontish(F))return false;const L=F.caveL>0.2,R=F.caveR>0.2;return L&&R?'B':L?'L':R?'R':false;},k:s=>({L:'caveL',R:'caveR',B:'caveB'})[s]};
+const shiftFault={ph:'bot',sev:2,j:HP,t:F=>frontish(F)&&Math.abs(F.shift)>0.3?F.lr(F.shift):false,k:s=>s==='L'?'shiftL':'shiftR'};
+const shFault={ph:'all',sev:1,j:SH,t:F=>frontish(F)&&Math.abs(F.shTiltW)>8?F.lr(F.shTiltW):false,k:s=>s==='L'?'shTiltL':'shTiltR'};
+const leanFault={ph:'all',sev:2,j:SH,t:F=>frontish(F)&&Math.abs(F.lean3)>0.17?F.lr(F.lean3):false,k:s=>s==='L'?'leanL':'leanR'};
+const pelvisFault={ph:'all',sev:2,j:HP,t:F=>frontish(F)&&Math.abs(F.hipTiltW)>7?F.lr(F.hipTiltW):false,k:s=>s==='L'?'pelvisL':'pelvisR'};
 const pelvis3Fault={ph:'top',sev:2,j:HP,t:F=>F.pelvisTilt3>11,k:()=>'pelvis'};
+const stanceF=(lo,hi)=>({ph:'all',sev:2,j:FT,t:F=>frontish(F)?(F.stance3<lo?'N':F.stance3>hi?'W':false):false,k:s=>s==='N'?'stanceNarrow':'stanceWide'});
+const stanceFault=stanceF(0.72,2.1);
+const chestFault={ph:'bot',sev:2,j:SH,t:F=>sideish(F)&&F.torsoF2>50&&F.torsoF2>F.shin2+12,k:()=>'chestUp'};
+const trueSide=F=>F.vr==null?F.view==='side':F.vr<0.3;
+const backFault={ph:'all',sev:3,j:SH,t:F=>trueSide(F)&&F.earOk&&(F.hunch2>34||F._base&&F._base.hunch2!=null&&F.hunch2-F._base.hunch2>14),k:()=>'roundBack'};
+const balFault={ph:'bot',sev:2,j:FT,t:F=>sideish(F)&&F.footOk?(F.bal>0.35?'T':F.bal<-0.75?'H':false):false,k:s=>s==='T'?'weightToes':'weightHeels'};
+const heelFault={ph:'bot',sev:3,j:FT,t:F=>trueSide(F)&&F.footOk&&F._base&&F.heelUp-F._base.heelUp>0.12,k:()=>'heelsUp'};
 const slow=(sec,key)=>({rep:R=>R.dur<sec,k:key||'slowDown',sev:1});
 const A={
- squat:{view:'front',sig:F=>F.kneeAvg,mode:'down',lo:110,hi:160,need:['lh','rh','lk','rk','la','ra'],
-  faults:[caveFault,shiftFault,leanFault,shFault],rep:[slow(1.3)],partial:'squatDeeper'},
+ squat:{view:'any',sig:F=>F.sv==='side'?F.knee2:F.kneeAvg,mode:'down',lo:110,hi:160,need:['lh','rh','lk','rk','la','ra'],base:true,ecc:true,br:['breathIn','breathUp'],
+  pre:[stanceFault],faults:[caveFault,backFault,balFault,chestFault,shiftFault,leanFault,shFault],rep:[slow(1.3)],partial:'squatDeeper',
+  setup:['setStance','setFoot','setBrace'],keys:[['兩腳同膊頭一樣闊',['stanceNarrow','stanceWide']],['膝頭對住腳尖',['caveL','caveR','caveB']],['胸口挺起，背部打直',['chestUp','roundBack']],['重心喺腳掌中間',['weightToes','weightHeels','heelsUp','shiftL','shiftR']]]},
  lunge:{view:'front',sig:F=>F.knee,mode:'down',lo:105,hi:155,need:['lh','rh','lk','rk','la','ra'],side:F=>F.kneeL<F.kneeR?'L':'R',
-  faults:[{ph:'bot',sev:3,j:KN,t:F=>F.view!=='side'&&(F.kneeL<F.kneeR?F.caveL:F.caveR)>0.22,k:()=>'frontCave'},leanFault,pelvisFault],rep:[slow(1.3)],partial:'lungeDeeper'},
+  faults:[{ph:'bot',sev:3,j:KN,t:F=>frontish(F)&&(F.kneeL<F.kneeR?F.caveL:F.caveR)>0.22,k:()=>'frontCave'},leanFault,pelvisFault],rep:[slow(1.3)],partial:'lungeDeeper'},
  sidelunge:{view:'front',sig:F=>F.knee,mode:'down',lo:118,hi:160,need:['lh','rh','lk','rk','la','ra'],side:F=>F.kneeL<F.kneeR?'L':'R',
   faults:[{ph:'bot',sev:3,j:KN,t:F=>(F.kneeL<F.kneeR?F.caveL:F.caveR)>0.25,k:()=>'bentCave'},shFault],rep:[slow(1.2)],partial:'sideDeeper'},
  pushup:{view:'side',sig:F=>F.elbowAvg,mode:'down',lo:95,hi:150,need:['s','e','w','h','a'],nearSide:true,
@@ -3484,8 +3524,9 @@ const A={
   faults:[{ph:'bot',sev:2,j:HP,t:F=>F.pelvisTilt3>14,k:()=>'rdlHips'}],rep:[slow(1.4)],partial:'rdlDeeper'},
  calf:{view:'side',base:true,sig:F=>F._base?F.heelUp-F._base.heelUp:0,mode:'up',lo:0.06,hi:0.16,need:['k','a'],nearSide:true,faults:[],rep:[{rep:R=>R.topHold<0.4,k:'calfHold',sev:1}],partial:'calfHigher'},
  toe:{view:'side',base:true,sig:F=>F._base?F._base.heelUp-F.heelUp:0,mode:'up',lo:0.04,hi:0.13,need:['k','a'],nearSide:true,faults:[],rep:[slow(1.0,'slowAlt')],partial:'toeHigher'},
- sts:{view:'front',sig:F=>F.kneeAvg,mode:'down',lo:108,hi:158,need:['lh','rh','lk','rk','la','ra'],
-  faults:[caveFault,shiftFault],rep:[slow(1.5)],partial:'sitDeeper'},
+ sts:{view:'any',sig:F=>F.sv==='side'?F.knee2:F.kneeAvg,mode:'down',lo:108,hi:158,need:['lh','rh','lk','rk','la','ra'],base:true,ecc:true,br:['breathIn','breathUp'],
+  pre:[stanceF(0.5,2.1)],faults:[caveFault,backFault,shiftFault],rep:[slow(1.5)],partial:'sitDeeper',
+  setup:['setStance','setBrace'],keys:[['兩腳同膊頭一樣闊',['stanceNarrow','stanceWide']],['膝頭對住腳尖',['caveL','caveR','caveB']],['背部打直',['roundBack']],['腳踭踩實',['heelsUp','shiftL','shiftR']]]},
  step:{view:'front',sig:F=>F._base?(F._base.hm.y-F.hm.y)/F.leg:0,mode:'up',lo:0.05,hi:0.14,need:['lh','rh','lk','rk','la','ra'],base:true,
   faults:[{ph:'all',sev:3,j:KN,t:F=>Math.max(F.caveL,F.caveR)>0.25,k:()=>'stepCave'},leanFault],rep:[slow(1.4)],partial:null},
  sidelr:{view:'any',sig:F=>ang(F.p[I.lk],F.hm,F.p[I.rk]),mode:'up',lo:27,hi:42,need:['lh','rh','lk','rk'],faults:[],rep:[{rep:R=>R.max>72,k:'sideRaiseHigh',sev:1},slow(1.2)],partial:'sideRaiseHigher'},
@@ -3504,13 +3545,38 @@ const A={
   faults:[{sev:2,j:SH,t:F=>Math.abs(F.lean3)>0.12?F.lr(F.lean3):false,k:s=>s==='L'?'swayL':'swayR'},{sev:2,j:HP,t:F=>Math.abs(F.hipTiltW)>7?F.lr(F.hipTiltW):false,k:s=>s==='L'?'pelvisL':'pelvisR'}]},
  sideplank:{hold:true,view:'any',ok:F=>F.lineK2>140,okMiss:'plankDrop',need:['ls','rs','lh','rh','lk','rk'],faults:[{sev:2,j:HP,t:F=>F.lineK2<160,k:()=>'plankHips'}]}
 };
+/* setup lines said before a set, breathing cue keys, and the "what right looks like" list shown on screen */
+const EXTRA={
+ lunge:{ecc:true,br:['breathIn','breathUp'],setup:['setLunge','setBrace'],keys:[['前膝對住腳尖',['frontCave']],['上身企直',['leanL','leanR']],['盤骨擺平',['pelvisL','pelvisR']]]},
+ sidelunge:{ecc:true,br:['breathIn','breathUp'],setup:['setTall','setBrace'],keys:[['彎嗰隻膝頭對腳尖',['bentCave']],['膊頭擺平',['shTiltL','shTiltR']]]},
+ pushup:{ecc:true,br:['breathIn','breathPush'],setup:['setPlank','setBrace'],keys:[['由頭到腳一條直線',['sag','pike']],['胸口落到低',['pushDeeper','wallDeeper']]]},
+ press:{br:['breathWork',null],setup:['setBrace','setShoulders'],keys:[['兩隻手一齊推',['pressUnevenL','pressUnevenR']],['收緊個肚，唔好向後仰',['leanBack']],['膊頭擺平',['shTiltL','shTiltR']]]},
+ row:{br:['breathWork',null],setup:['setHinge','setBrace'],keys:[['上身定住',['rowBody']],['手踭拉過個身',['rowHigher']]]},
+ yraise:{br:['breathWork',null],setup:['setHinge','setShoulders'],keys:[['上身定住',['rowBody']],['舉成 Y 字',['yHigher']]]},
+ bridge:{br:['breathWork',null],setup:['setBridge'],keys:[['推高，夾實屁股',['bridgeHigher','bridgeHold']]]},
+ slbridge:{br:['breathWork',null],setup:['setBridge'],keys:[['盤骨擺平',['pelvis']],['頂部停一停',['bridgeHold']]]},
+ curl:{br:['breathWork',null],setup:['setElbows','setBrace'],keys:[['手踭貼住身',['curlElbow']],['唔好擺身',['curlSwing']]]},
+ lateral:{br:['breathWork',null],setup:['setShoulders'],keys:[['兩隻手一樣高',['raiseUnevenL','raiseUnevenR']],['膊頭放鬆唔聳',['shrug']],['舉到膊頭高就夠',['raiseHigh']]]},
+ rdl:{ecc:true,br:['breathIn','breathUp'],setup:['setHinge','setBrace'],keys:[['膝頭微屈，屁股向後',['rdlKnee']],['背部打直',['roundBack']]]},
+ slrdl:{ecc:true,br:['breathIn','breathUp'],setup:['setHinge','setBrace'],keys:[['盤骨保持平',['rdlHips']]]},
+ pullup:{br:['breathWork',null],setup:['setBrace']},
+ floorpress:{br:['breathWork',null],setup:['setShoulders']},
+ step:{setup:['setTall','setBrace'],keys:[['踩上去嗰隻膝頭對腳尖',['stepCave']],['上身企直',['leanL','leanR']]]},
+ march:{setup:['setTall'],keys:[['企直',['standStraight']],['膝頭抬高',['marchHigher']]]},
+ slstand:{setup:['setTall','setBrace'],keys:[['企穩，唔好側',['swayL','swayR']],['盤骨擺平',['pelvisL','pelvisR']]]},
+ sideplank:{setup:['setBrace'],keys:[['成條身打直',['plankHips','plankDrop']]]}
+};
+Object.keys(EXTRA).forEach(k=>{if(A[k])Object.keys(EXTRA[k]).forEach(f=>{if(A[k][f]==null)A[k][f]=EXTRA[k][f];});});
+A.rdl.faults.push(backFault);
+const gobletFault={sev:2,j:WR,t:F=>F.handLow>0.8,k:()=>'gobletLow'};
 /* which analyser each move uses (moves not listed are logged by hand) */
 const MAP={d_sts:'sts',m_chair:'squat',l2:'squat',a_wallpu:'pushup',c1:'pushup',b2:'row',b4:'row',b3:'yraise',l3:'bridge',h_slbridge:'slbridge',
  c3:'fly',b7:'curl',c7:'lateral',a_spress:'press',c4:'press',l6:'rdl',h_slrdl:'slrdl',d_calf:'calf',l7:'calf',d_toe:'toe',d_step:'step',
  l4:'lunge',h_split:'lunge',l1:'sidelunge',h_sidelr:'sidelr',b6:'pullup',c6:'floorpress',d_march:'march',c5:'bicycle',b5:'heeltap',l5:'twist',m_deadbug:'deadbug',
  d_sls:'slstand',h_sideplank:'sideplank'};
-const OVERRIDE={a_wallpu:{lo:105,hi:140,partial:'wallDeeper'},m_chair:{lo:105,partial:'sitDeeper'},l2:{lo:108},h_split:{lo:108}};
-function analyserFor(id){const k=MAP[id];if(!k)return null;return Object.assign({key:k},A[k],OVERRIDE[id]||{});}
+const OVERRIDE={a_wallpu:{lo:105,hi:140,partial:'wallDeeper'},m_chair:{lo:105,partial:'sitDeeper',pre:[stanceF(0.5,2.1)]},l2:{lo:108,extraPre:[gobletFault],setup:['setStance','setGoblet','setFoot','setBrace','setShoulders']},h_split:{lo:108}};
+OVERRIDE.l2.keys=A.squat.keys.concat([['啞鈴攬實喺心口',['gobletLow']]]);
+function analyserFor(id){const k=MAP[id];if(!k)return null;const c=Object.assign({key:k},A[k],OVERRIDE[id]||{});if(c.extra)c.faults=c.faults.concat(c.extra);if(c.extraPre)c.pre=(c.pre||[]).concat(c.extraPre);return c;}
 
 /* ═══ the session coach: feed it smoothed frames, it returns events ═══ */
 function Coach(id,opts){
@@ -3520,12 +3586,13 @@ Coach.prototype.reset=function(){
  this.vr=null;this.vn=0;this.sv='front';
  this.count=0;this.st='top';this.rep=null;this.lastRepEnd=0;this.base=null;this.baseN=0;this.ema=null;
  this.alt={side:0,peak:0,lastT:0,lowMax:0};this.hold={t:0,last:null,ok:false,missT:0,lastFault:0};
- this.tally={};this.sideReps={L:[],R:[]};this.lastSaid={};this.repsSinceFault=99;this.lastComment=0;this.flagged=false;this.goodIdx=0;
- this.missFrames=0;this.viewWarnT=0;this.badJ=[];
+ this.tally={};this.sideReps={L:[],R:[]};this.lastSaid={};this.repsSinceFault=99;this.lastComment=-99;this.flagged=false;this.goodIdx=0;
+ this.missFrames=0;this.viewWarnT=0;this.badJ=[];this.pre={};
 };
 Coach.prototype.visible=function(F){
  const c=this.cfg;if(!c)return true;
- const keys=c.need.map(k=>k.length===1||!/^[lr]/.test(k)?F.near+k:k);
+ const sideOn=isFinite(F.ratio)&&F.ratio<0.35;   // side-on the far leg is hidden: judge by the near side
+ const keys=c.need.map(k=>k.length===1||!/^[lr]/.test(k)||sideOn?F.near+(k.length===1?k:k.slice(1)):k);
  return keys.every(k=>(F.v[I[k]]||0)>=0.5);
 };
 Coach.prototype.say=function(ev,key,t,pri){ev.push({type:'say',key,text:SAY[key]||key,pri:pri||1});this.lastSaid[key]=t;this.lastComment=t;};
@@ -3543,12 +3610,12 @@ Coach.prototype.frame=function(F,t){
  if(!this.visible(F)){this.missFrames++;this.badJ=[];return ev;}
  this.missFrames=0;
  if(c.base&&this.baseN<12&&(this.st==='top'||c.hold)){ // learn the start position
-  const b=this.base||{torsoV:0,torso3:0,neck:0,SW:0,heelUp:0,hm:{x:0,y:0}};const n=this.baseN;
-  ['torsoV','torso3','neck','SW','heelUp'].forEach(k=>{b[k]=(b[k]*n+F[k])/(n+1);});b.hm={x:(b.hm.x*n+F.hm.x)/(n+1),y:(b.hm.y*n+F.hm.y)/(n+1)};
+  const b=this.base||{torsoV:0,torso3:0,neck:0,SW:0,heelUp:0,hunch2:0,hm:{x:0,y:0}};const n=this.baseN;
+  ['torsoV','torso3','neck','SW','heelUp','hunch2'].forEach(k=>{b[k]=(b[k]*n+(F[k]||0))/(n+1);});b.hm={x:(b.hm.x*n+F.hm.x)/(n+1),y:(b.hm.y*n+F.hm.y)/(n+1)};
   this.base=b;this.baseN++;
  }
  F._base=this.baseN>=8?this.base:null;
- const sv=this.sview(F);
+ const sv=this.sview(F);F.sv=sv;F.vr=this.vn>=15?this.vr:null;
  if(c.view==='side'&&sv==='front'||c.view==='front'&&sv==='side'){if(t-this.viewWarnT>12){this.viewWarnT=t;ev.push({type:'view',want:c.view});}}
  if(c.hold)return this.holdFrame(F,t,ev);
  if(c.alt)return this.altFrame(F,t,ev);
@@ -3560,17 +3627,32 @@ Coach.prototype.frame=function(F,t){
  const span=Math.abs(hi-lo),midTh=down?hi-span*0.4:hi+span*0.4;
  const nearBot=down?s<=lo+span*0.3:s>=lo-span*0.3;
  // note: for 'up' moves lo is the start and hi the working end, so swap roles
- const work=down?lo:hi,start=down?hi:lo;
+ const work=down?lo:hi;
+ /* the start line follows how straight this person really stands (side-on, a straight leg can read only ~150) */
+ if(this.sigSv!==F.sv){if(this.sigSv)this.baseN=0;this.sigSv=F.sv;this.topRef=null;}   // new view: relearn the standing start
+ if(this.st==='top')this.topRef=this.topRef==null?s:this.topRef*0.85+s*0.15;
+ const tr=this.topRef!=null&&(down?this.topRef>lo+span*0.6:this.topRef<hi-span*0.6)?this.topRef:(down?hi:lo);
+ const start=down?Math.min(hi,tr-span*0.2):Math.max(lo,tr+span*0.2);
  const atWork=past(s,work),atStart=back(s,start);
  const working=down?s<start-span*0.12:s>start+span*0.12;
+ if(this.st==='top'&&c.pre&&!working){
+  const bad=[];
+  for(const fl of c.pre){let r=false;try{r=fl.t(F);}catch(e){}const id='p'+c.pre.indexOf(fl);
+   if(r){if(fl.j)bad.push(...fl.j);const key=typeof fl.k==='function'?fl.k(r):fl.k;const P=this.pre[id]||(this.pre[id]={t0:t,key});if(P.key!==key){P.key=key;P.t0=t;}
+    if(t-P.t0>0.8&&t-(this.lastSaid[key]||-99)>12&&t-this.lastComment>2){this.tally[key]=(this.tally[key]||0)+1;this.say(ev,key,t,fl.sev>=3?3:2);this.flagged=true;}}
+   else delete this.pre[id];}
+  this.badJ=bad;
+ }
  if(this.st==='top'){
-  if(working){this.st='go';this.rep={t0:t,min:s,max:s,hit:false,f:{},nb:0,nt:0,na:0,topT:0,side:{L:0,R:0},kneeMin:999,startT:t};}
+  if(working){this.st='go';this.rep={t0:t,min:s,max:s,hit:false,f:{},nb:0,nt:0,na:0,topT:0,side:{L:0,R:0},kneeMin:999,startT:t,run:{},live:{}};
+   if(c.br&&c.br[0]&&this.breathDue()&&t-this.lastComment>1.8)ev.push({type:'say',key:c.br[0],text:SAY[c.br[0]],pri:0,breath:true});}
  }
  const R=this.rep;
  if(this.st!=='top'&&R){
   R.min=Math.min(R.min,s);R.max=Math.max(R.max,s);
   if(c.side){const sd=c.side(F);R.side[sd]++;if(F.knee<R.kneeMin)R.kneeMin=F.knee;}
-  if(atWork){if(!R.hit){R.hit=true;R.hitT=t;}R.lastWorkT=t;R.topT+=(R.lastFrameT?t-R.lastFrameT:0);}
+  if(atWork){if(!R.hit){R.hit=true;R.hitT=t;
+    if(c.ecc&&c.br&&c.br[1]&&this.breathDue()&&!Object.keys(R.live).length&&t-this.lastComment>1.5)ev.push({type:'say',key:c.br[1],text:SAY[c.br[1]],pri:0,breath:true});}R.lastWorkT=t;R.topT+=(R.lastFrameT?t-R.lastFrameT:0);}
   R.lastFrameT=t;
   const ph=nearBot||atWork?'bot':'mid';const inTop=!working;
   // fault frames
@@ -3580,10 +3662,16 @@ Coach.prototype.frame=function(F,t){
    if(!use)continue;
    const key='_'+c.faults.indexOf(fl);const rec=R.f[key]||(R.f[key]={n:0,hit:0,sides:{}});rec.n++;
    let r=false;try{r=fl.t(F);}catch(e){}
-   if(r){rec.hit++;rec.sides[r]=(rec.sides[r]||0)+1;if(fl.j)bad.push(...fl.j);}
+   if(r){rec.hit++;rec.sides[r]=(rec.sides[r]||0)+1;if(fl.j)bad.push(...fl.j);
+    const fk=typeof fl.k==='function'?fl.k(r):fl.k;if(R.run[key]==null||R.run[key].k!==fk)R.run[key]={k:fk,t0:t};
+    const since=t-(this.lastSaid[fk]||-99),cool=(this.tally[fk]||0)>=4?9:4.5;
+    if(!R.live[fk]&&t-R.run[key].t0>=0.35&&rec.n>=3&&since>cool&&t-this.lastComment>2){R.live[fk]=1;this.tally[fk]=(this.tally[fk]||0)+1;this.say(ev,fk,t,fl.sev>=3?3:2);this.flagged=true;}}
+   else delete R.run[key];
   }
   this.badJ=bad;
-   if(atStart&&t-R.t0>0.35){
+   /* or back most of the way up from this rep's bottom: one noisy straight-leg reading can't block the count */
+   const backRel=down&&R.hit&&s>=R.min+(tr-R.min)*0.7;
+   if((atStart||backRel)&&t-R.t0>0.35){
    // back to the start: count it or call it a half rep
    if(R.hit){this.finishRep(R,t,ev,c,down);}
    else if(Math.abs((down?start-R.min:R.max-start))>span*0.45&&c.partial){
@@ -3595,13 +3683,15 @@ Coach.prototype.frame=function(F,t){
    }
    this.st='top';this.rep=null;this.badJ=[];
   }
- }else{this.badJ=[];}
+ }else if(!c.pre){this.badJ=[];}
  return ev;
 };
+Coach.prototype.breathDue=function(){return this.count<2||this.count%5===4;};
 Coach.prototype.pickFault=function(R,c){
  let best=null;
  c.faults.forEach((fl,i)=>{const rec=R.f['_'+i];if(!rec||rec.n<3)return;if(rec.hit/rec.n<0.4)return;
   const side=Object.keys(rec.sides).sort((a,b)=>rec.sides[b]-rec.sides[a])[0];const key=typeof fl.k==='function'?fl.k(side):fl.k;
+  if(R.live&&R.live[key])return;
   if(!best||fl.sev>best.sev)best={key,sev:fl.sev};});
  return best;
 };
@@ -3619,6 +3709,7 @@ Coach.prototype.finishRep=function(R,t,ev,c,down){
   const since=t-(this.lastSaid[best.key]||-99);
   if(since>(this.tally[best.key]>=4?9:5)){this.say(ev,best.key,t,best.sev>=3?3:2);this.flagged=true;}
   this.repsSinceFault=0;
+ }else if(Object.keys(R.live||{}).length){this.repsSinceFault=0;
  }else{
   this.repsSinceFault++;
   if(this.flagged&&this.repsSinceFault===1&&t-this.lastComment>2.5){this.say(ev,['good1','good2','good3'][this.goodIdx++%3],t,1);this.flagged=false;}
@@ -3664,7 +3755,7 @@ SAY.sidesLeftLess='左邊幅度細過右邊，下一組左邊做足啲';SAY.side
 
 /* skeleton lines for drawing */
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32]];
-G.COACH={I,SAY,A,MAP,analyserFor,feats,Smoother,Coach,BONES,ang,ang2};
+G.COACH={I,SAY,A,MAP,analyserFor,feats,Smoother,Coach,BONES,ang,ang2,frontish,sideish};
 })(typeof window!=='undefined'?window:globalThis);
 
 /* v33 spoken lines: one table, used by the app and to make the recorded clips */
@@ -3696,7 +3787,10 @@ const L={
  manualCount:'撳一下數一下',
  timeUp:'夠鐘！記低佢',
  pr:'破咗個人紀錄，好嘢！',
- voiceOk:'粵語語音準備好！'
+ voiceOk:'粵語語音準備好！',
+ squatFront:'呢組面向部手機，我會睇你對腳同膝頭',
+ squatSide:'呢組轉身打側企，我會睇你個背同重心',
+ good:'好，姿勢啱'
 };
 const T={
  set:n=>'第'+ORD[Math.min(6,n)]+'組，開始',
@@ -3760,8 +3854,8 @@ function say(text,o){
   if(it.kind==='count'){
    const a=VO.el,cur=VO.cur;const frac=a&&a.duration?a.currentTime/a.duration:1;
    VO.q=VO.q.filter(x=>x.kind!=='count');
-   if(cur&&cur.kind==='count'||frac>0.6){vPlay(it);return;}
-   it.exp=now()+1500;VO.q.unshift(it);return;
+   if(cur&&cur.kind==='count'||frac>0.5){vPlay(it);return;}
+   it.exp=now()+3000;VO.q.unshift(it);return;
   }
   VO.q.push(it);if(VO.q.length>4)VO.q.splice(0,VO.q.length-4);return;
  }
@@ -3777,6 +3871,7 @@ function unwake(){try{if(wakeL)wakeL.release();}catch(e){}wakeL=null;}
 /* ───────── pose tracker ───────── */
 const TK={mod:null,vision:null,lm:null,model:'full',deleg:'GPU',stream:null,video:null,cv:null,ctx:null,on:false,infer:false,lastTs:0,lastRun:0,inf:0,n:0,slow:false,switching:false,handle:0,err:'',loading:null,frames:0};
 const absUrl=p=>new URL(p,document.baseURI).href;
+const IS_PHONE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
 const WASM_BASES=['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm','https://unpkg.com/@mediapipe/tasks-vision@1.4.0/wasm'];
 const MODEL_URL=m=>'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+m+'/float16/1/pose_landmarker_'+m+'.task';
 async function loadVision(){
@@ -3799,19 +3894,30 @@ async function ensureLM(){
  if(TK.lm)return;
  if(!TK.loading)TK.loading=(async()=>{
   await loadVision();
-  const pref=localStorage.getItem('if33_model')||'full';
+  const pref=localStorage.getItem('if33_model')||(IS_PHONE?'lite':'full');
   try{TK.lm=await makeLM(pref,'GPU');TK.deleg='GPU';TK.model=pref;}
   catch(e){TK.lm=await makeLM('lite','CPU');TK.deleg='CPU';TK.model='lite';}
  })();
  try{await TK.loading;}finally{TK.loading=null;}
 }
-async function camStart(){
+async function camStart(force){
  const v=$('t33Video');TK.video=v;
- if(TK.stream&&TK.stream.active){if(v.paused)try{await v.play();}catch(e){}return;}
+ const tr=TK.stream&&TK.stream.getVideoTracks()[0];
+ if(!force&&TK.stream&&TK.stream.active&&tr&&tr.readyState==='live'){if(v.paused)try{await v.play();}catch(e){}return;}
+ if(TK.stream){TK.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});TK.stream=null;}
  TK.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}}});
+ const t2=TK.stream.getVideoTracks()[0];if(t2)t2.addEventListener('ended',()=>{if(TK.on)camRestart('ended');});
  v.srcObject=TK.stream;v.muted=true;v.playsInline=true;
  try{await v.play();}catch(e){}
+ TK.vt=-1;TK.vtT=now();
  wake();
+}
+/* restart the camera when the picture stops moving (phone call, notification, iOS stall) */
+function camRestart(why){
+ if(TK.restarting||!T.open||T.phase!=='track'||!T.cam)return;
+ if(now()-(TK.lastRestartT||-1e9)<5000)return;TK.lastRestartT=now();
+ TK.restarting=true;TK.restarts=(TK.restarts||0)+1;TK.lastWhy=why;
+ camStart(true).catch(e=>{TK.err=String(e&&(e.name||e.message)||e);}).finally(()=>{TK.restarting=false;TK.vtT=now();});
 }
 function camStop(){
  loopStop();TK.infer=false;
@@ -3819,41 +3925,68 @@ function camStop(){
  const v=$('t33Video');if(v){try{v.pause();}catch(e){}v.srcObject=null;}
  clearCv();unwake();
 }
-function loopStart(){if(TK.on)return;TK.on=true;sched();}
+function loopStart(){if(TK.on)return;TK.on=true;TK.lastStep=now();TK.vtT=now();sched();clearInterval(TK.wd);TK.wd=setInterval(watchdog,700);}
 function loopStop(){
- TK.on=false;
- try{if(TK.video&&TK.video.cancelVideoFrameCallback&&TK.handle)TK.video.cancelVideoFrameCallback(TK.handle);}catch(e){}
+ TK.on=false;clearInterval(TK.wd);TK.wd=0;
  try{cancelAnimationFrame(TK.handle);}catch(e){}TK.handle=0;
 }
+/* plain animation-frame loop: requestVideoFrameCallback can stop firing for good on phones */
 function sched(){
- if(!TK.on)return;const v=TK.video;
- if(v&&v.requestVideoFrameCallback)TK.handle=v.requestVideoFrameCallback(()=>step());
- else TK.handle=requestAnimationFrame(()=>step());
+ if(!TK.on)return;
+ try{cancelAnimationFrame(TK.handle);}catch(e){}
+ TK.handle=requestAnimationFrame(step);
 }
 function step(){
  if(!TK.on)return;
+ TK.lastStep=now();
  try{
   const v=TK.video;
-  if(TK.infer&&TK.lm&&!TK.switching&&!document.hidden&&v&&v.readyState>=2&&v.videoWidth){
+  if(TK.infer&&TK.lm&&!TK.rebuilding&&!document.hidden&&v&&v.readyState>=2&&v.videoWidth){
    const t=now(),gap=TK.slow?66:31;
    if(t-TK.lastRun>=gap){
     TK.lastRun=t;let ts=t;if(ts<=TK.lastTs)ts=TK.lastTs+1;TK.lastTs=ts;
     const r=TK.lm.detectForVideo(v,ts);
-    const dt=now()-t;TK.inf=TK.n?TK.inf*0.92+dt*0.08:dt;TK.n++;
+    const dt=now()-t;TK.inf=TK.n?TK.inf*0.92+dt*0.08:dt;TK.n++;TK.errN=0;TK.okT=now();
     onPose(r,ts/1000);perfCheck();
-    if(DBG&&TK.n%15===0){const pe=$('t33Perf');if(pe)pe.textContent=TK.model+'/'+TK.deleg+' '+TK.inf.toFixed(0)+'ms '+(TK.slow?'slow':'');}
+    if(DBG&&TK.n%15===0){const pe=$('t33Perf');if(pe)pe.textContent=TK.model+'/'+TK.deleg+' '+TK.inf.toFixed(0)+'ms '+(TK.slow?'slow':'')+' r'+(TK.restarts||0)+' b'+(TK.rebuilds||0);}
    }
   }
- }catch(e){TK.err=String(e&&e.message||e);}
+ }catch(e){TK.err=String(e&&e.message||e);TK.errN=(TK.errN||0)+1;if(TK.errN>=6)rebuildLM('err');}
  sched();
 }
+/* never build a second pose model while one runs (that froze phones after a few seconds);
+   if this phone is slow, just run fewer frames now and start with the small model next time */
 function perfCheck(){
- if(TK.n<90||TK.switching)return;
- if(TK.model==='full'&&TK.inf>48){
-  TK.switching=true;const old=TK.lm;
-  makeLM('lite',TK.deleg).then(lm=>{TK.lm=lm;TK.model='lite';localStorage.setItem('if33_model','lite');try{old.close();}catch(e){}})
-   .catch(()=>{}).finally(()=>{TK.switching=false;TK.n=0;});
- }else if(TK.model==='lite'&&TK.inf>60)TK.slow=true;
+ if(TK.n<60)return;
+ if(TK.model==='full'&&TK.inf>48){try{localStorage.setItem('if33_model','lite');}catch(e){}TK.slow=true;}
+ else if(TK.model==='lite'&&TK.inf>60)TK.slow=true;
+}
+/* the pose model broke (lost GPU context etc.): close it, then make a fresh small one */
+function rebuildLM(why){
+ if(TK.rebuilding)return;
+ TK.rebuilding=true;TK.rebuilds=(TK.rebuilds||0)+1;TK.lastWhy=why;
+ const old=TK.lm;TK.lm=null;try{if(old)old.close();}catch(e){}
+ const tmo=ms=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms));
+ const deleg=(TK.rebuilds>2)?'CPU':TK.deleg;
+ Promise.race([makeLM('lite',deleg),tmo(15000)])
+  .catch(()=>Promise.race([makeLM('lite','CPU'),tmo(15000)]).then(lm=>{TK.deleg='CPU';return lm;}))
+  .then(lm=>{TK.lm=lm;TK.model='lite';TK.n=0;TK.errN=0;TK.lastTs=0;})
+  .catch(e=>{TK.err='rebuild '+String(e&&e.message||e);})
+  .finally(()=>{TK.rebuilding=false;TK.okT=now();});
+}
+function watchdog(){
+ if(!TK.on)return;
+ const t=now(),v=TK.video;
+ if(!TK.infer||!TK.lm||TK.rebuilding)TK.okT=t;            // only judge while pose is wanted
+ if(t-(TK.lastStep||0)>1200)sched();                       // frame loop died: start it again
+ if(!v||document.hidden||!T.open||T.phase!=='track'||!T.cam)return;
+ if(v.paused&&TK.stream)try{const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+ const ct=v.currentTime;
+ if(ct!==TK.vt){TK.vt=ct;TK.vtT=t;}
+ const tr=TK.stream&&TK.stream.getVideoTracks()[0];
+ if(!TK.restarting&&TK.stream&&((tr&&tr.readyState==='ended')||t-(TK.vtT||t)>2500))camRestart(tr&&tr.readyState==='ended'?'ended':'stall');
+ if(TK.infer&&TK.lm&&!TK.rebuilding&&t-(TK.vtT||t)<1000&&t-(TK.okT||t)>4000)rebuildLM('stuck');  // picture moves but no pose comes back
+ if(t-(TK.okT||0)>1200)clearCv();                          // don't leave an old skeleton frozen on screen
 }
 function clearCv(){const cv=$('t33Cv');if(cv){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);}}
 function fitCv(){
@@ -3889,9 +4022,11 @@ function draw(Sm,bad){
 }
 /* is the whole body inside the picture? */
 function bodyCheck(lm){
- const pts=[0,11,12,23,24,25,26,27,28];let vis=0,inside=0;
- for(const i of pts){const a=lm[i];if(!a)continue;const ok=(a.visibility==null?1:a.visibility)>=0.5;if(ok)vis++;if(ok&&a.x>0.01&&a.x<0.99&&a.y>0.01&&a.y<0.99)inside++;}
- return{any:vis>=3,full:inside>=8};
+ /* count each left/right pair once, so standing side-on (far side hidden) still counts as in the picture */
+ const G=[[0],[11,12],[23,24],[25,26],[27,28]];let vis=0,inside=0;
+ const ok=a=>a&&(a.visibility==null?1:a.visibility)>=0.5,inn=a=>a.x>0.01&&a.x<0.99&&a.y>0.01&&a.y<0.99;
+ for(const g of G){const pts=g.map(i=>lm[i]).filter(ok);if(pts.length)vis++;if(pts.length&&pts.some(inn))inside++;}
+ return{any:vis>=2,full:inside>=5};
 }
 function onPose(r,t){
  const lm=r&&r.landmarks&&r.landmarks[0],wl=r&&r.worldLandmarks&&r.worldLandmarks[0];
@@ -3915,6 +4050,8 @@ function isTimeEx(e){return !!e.isTime;}
 function target(e){return e.targetReps||e.defaultReps||10;}
 function planRest(){try{return activePlan().rest||60;}catch(e){return 60;}}
 function placeKey(id){const c=C.analyserFor(id);const v=c?c.view:'front';if(FLOOR.has(id))return'phoneFloor';return v==='side'?'phoneSide':'phoneFront';}
+/* squats are checked from the front (feet, knees) and from the side (back, balance): turn side-on every second set */
+function viewKey(e){const c=C.analyserFor(e.id);if(!c||!c.setup||c.view!=='any'||!(c.key==='squat'||c.key==='sts'))return null;const si=Math.max(0,nextSetIdx(e));return si%2===1?'squatSide':'squatFront';}
 function canTrack(e){return !!C.analyserFor(e.id);}
 function exName(e){return e.name||'';}
 function show(scr){
@@ -3922,6 +4059,12 @@ function show(scr){
  T.phase={t33Plan:'plan',t33Demo:'demo',t33Track:'track',t33Rest:'rest'}[scr];
  if(scr!=='t33Demo')demoStop();
  if(scr!=='t33Track'){TK.infer=false;clearTimeout(T.autoT);}
+ if(scr!=='t33Rest'){clearInterval(T.restIv);T.restIv=null;}
+}
+/* back from the camera: drop this set (nothing saved) and show the move again */
+function trackBack(){
+ clearTimeout(T.autoT);stopManTimer();vStop();TK.infer=false;camStop();draw(null);
+ openDemo(T.i,true);
 }
 function clockTick(){const el=$('t33Clock');if(!el||!S.startTime)return;const s=Math.floor((Date.now()-S.startTime)/1000);el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');document.querySelectorAll('.t33-clk').forEach(x=>x.textContent=el.textContent);}
 
@@ -3936,7 +4079,7 @@ function mount(){
  <footer class="t33-foot"><button class="t33-btn t33-pri" id="t33PlanGo">開始</button><button class="t33-btn t33-sec" id="t33PlanEnd">結束並儲存</button></footer>
 </section>
 <section id="t33Demo" class="t33-scr t33-demo">
- <header class="t33-bar t33-float"><button class="t33-ic" id="t33DemoX" aria-label="全部動作">☰</button><div class="t33-bt"><div class="t33-bt2" id="t33DemoStep">動作 1/1</div><div class="t33-bt2 t33-clk">00:00</div></div><button class="t33-ic" id="t33DemoSay" aria-label="讀出嚟">🔊</button></header>
+ <header class="t33-bar t33-float"><button class="t33-ic t33-back" id="t33DemoX" aria-label="返回全部動作">‹</button><div class="t33-bt"><div class="t33-bt2" id="t33DemoStep">動作 1/1</div><div class="t33-bt2 t33-clk">00:00</div></div><button class="t33-ic" id="t33DemoSay" aria-label="讀出嚟">🔊</button></header>
  <div class="t33-stage" id="t33Stage"><canvas id="t33DemoCv"></canvas><div class="t33-stage-hint" id="t33StageHint">拖動轉角度 · 撳一下暫停</div><div class="t33-load" id="t33DemoLoad">載入示範中…</div></div>
  <div class="t33-dcard">
   <div class="t33-dname" id="t33DemoName">—</div><div class="t33-dmus" id="t33DemoMus"></div>
@@ -3950,7 +4093,7 @@ function mount(){
 <section id="t33Track" class="t33-scr t33-track">
  <video id="t33Video" playsinline muted autoplay></video><canvas id="t33Cv"></canvas>
  <div class="t33-manual" id="t33Manual"><div class="t33-mbig" id="t33MBig">0</div><div class="t33-mhint" id="t33MHint">撳一下數一下</div></div>
- <div class="t33-ttop"><div class="t33-tname" id="t33TName">—</div><div class="t33-tset" id="t33TSet">第 1 / 3 組</div></div>
+ <div class="t33-ttop"><button class="t33-ic t33-back" id="t33TrackBack" aria-label="返回">‹</button><div class="t33-tname" id="t33TName">—</div><div class="t33-tset" id="t33TSet">第 1 / 3 組</div><div class="t33-keys" id="t33Keys"></div></div>
  <div class="t33-rail">
   <div class="t33-count"><div class="t33-cn" id="t33Cn">0</div><div class="t33-ct" id="t33Ct">/ 10</div></div>
   <div class="t33-side" id="t33Side"></div>
@@ -3966,13 +4109,13 @@ function mount(){
  <div class="t33-perf" id="t33Perf"></div>
 </section>
 <section id="t33Rest" class="t33-scr t33-rest">
- <header class="t33-bar"><button class="t33-ic" id="t33RestX" aria-label="全部動作">☰</button><div class="t33-bt"><div class="t33-bt1">休息</div><div class="t33-bt2 t33-clk">00:00</div></div><span class="t33-ic t33-ghost"></span></header>
+ <header class="t33-bar"><button class="t33-ic t33-back" id="t33RestX" aria-label="返回全部動作">‹</button><div class="t33-bt"><div class="t33-bt1">休息</div><div class="t33-bt2 t33-clk">00:00</div></div><span class="t33-ic t33-ghost"></span></header>
  <div class="t33-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="t33-rbg"/><circle cx="60" cy="60" r="52" class="t33-rfg" id="t33RingFg"/></svg><div class="t33-rnum" id="t33RestNum">60</div></div>
  <div class="t33-last" id="t33Last"></div>
  <div class="t33-nextc" id="t33NextC"></div>
  <footer class="t33-foot"><div class="t33-row"><button class="t33-btn t33-sec" id="t33RestAdd">＋15 秒</button><button class="t33-btn t33-pri" id="t33RestGo">開始下一組</button></div></footer>
 </section>
-<div class="t33-ov" id="t33PauseOv"><div class="t33-card"><div class="t33-ovt">暫停咗</div><div class="t33-ovs" id="t33PauseInfo"></div>
+<div class="t33-ov" id="t33PauseOv"><div class="t33-card"><button class="t33-ic t33-ovx" id="t33PauseX" aria-label="關閉">✕</button><div class="t33-ovt">暫停咗</div><div class="t33-ovs" id="t33PauseInfo"></div>
  <button class="t33-btn t33-pri" id="t33Resume">▶ 繼續</button>
  <button class="t33-btn t33-sec" id="t33PDemo">睇返示範</button>
  <button class="t33-btn t33-sec" id="t33PList">全部動作</button>
@@ -3987,7 +4130,7 @@ function mount(){
  on('t33Plus',()=>bump(1));on('t33Minus',()=>bump(-1));on('t33Done',()=>endSet(true));on('t33Pause',pause);
  on('t33SetupMan',()=>{TR.mode='manual';T.cam=false;TK.infer=false;camStop();setupTrack();});
  on('t33RestX',()=>showPlan());on('t33RestAdd',()=>{T.restEnd+=15000;T.restTotal+=15;});on('t33RestGo',()=>restDone(false));
- on('t33Resume',resume);on('t33PDemo',()=>{closePause();openDemo(T.i);});on('t33PList',()=>{closePause();showPlan();});
+ on('t33Resume',resume);on('t33PauseX',resume);on('t33TrackBack',trackBack);on('t33PDemo',()=>{closePause();openDemo(T.i);});on('t33PList',()=>{closePause();showPlan();});
  on('t33PSkip',()=>{closePause();skipEx();});on('t33PEnd',()=>{closePause();finish();});on('t33PLeave',()=>{closePause();leave(true);});
  $('t33Manual').addEventListener('click',e=>{vUnlock();manualTap();});
  $('t33PlanList').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;vUnlock();openDemo(+r.getAttribute('data-i'));});
@@ -4015,7 +4158,7 @@ function showPlan(){
 }
 
 /* ───────── demo ───────── */
-function openDemo(i){
+function openDemo(i,quiet){
  T.i=i;const e=ex();if(!e)return;
  T.cam=canTrack(e)&&T.camOk!==false&&TR.mode!=='forceManual';
  $('t33DemoStep').textContent='動作 '+(i+1)+'/'+S.exercises.length;
@@ -4026,6 +4169,7 @@ function openDemo(i){
  $('t33DemoSteps').innerHTML=steps.map(x=>`<li><b>${x[0]}</b>${esc(x[1])}</li>`).join('');
  renderChips();renderDemoBtns();
  show('t33Demo');demoStart(e.id);
+ if(quiet)return;
  const tip=e.voiceTip||'';
  say(TX.next(exName(e)),{now:true});if(tip)say(tip);
 }
@@ -4087,13 +4231,25 @@ async function startSet(useCam){
    say(L.manualCount,{now:true});say(TX.set(nextSetIdx(e)+1));if(e.perSide)say(L.leftFirst);return;}
   if(T.phase!=='track')return;
   TK.infer=true;loopStart();
-  setSetup('搵緊你…',L[placeKey(e.id)]);
-  setTimeout(()=>{if(T.phase==='track'&&TR.phase==='find'&&!TR.placeSaid){TR.placeSaid=true;say(L[placeKey(e.id)]);}},1500);
+  const vk=viewKey(e);
+  setSetup('搵緊你…',L[placeKey(e.id)]+(vk?'。'+L[vk]:''));
+  setTimeout(()=>{if(T.phase==='track'&&TR.phase==='find'&&!TR.placeSaid){TR.placeSaid=true;say(L[placeKey(e.id)]);if(vk)say(L[vk]);}},1500);
  }else{
   camStop();
   say(TX.set(nextSetIdx(e)+1),{now:true});
   if(e.perSide)say(L.leftFirst);
  }
+}
+function renderKeys(){
+ const e=ex(),c=C.analyserFor(e.id),el=$('t33Keys');if(!el)return;
+ const ks=c&&c.keys&&TR.mode==='cam'?c.keys:[];
+ el.innerHTML=ks.length?'<div class="t33-kt">正確姿勢</div>'+ks.map((k,i)=>`<div class="t33-ki" data-k="${i}">${esc(k[0])}</div>`).join(''):'';
+ el.style.display=ks.length?'':'none';
+}
+function flagKey(key){
+ const e=ex(),c=C.analyserFor(e.id),el=$('t33Keys');if(!c||!c.keys||!el)return;
+ c.keys.forEach((k,i)=>{if(k[1].indexOf(key)<0)return;const it=el.querySelector('[data-k="'+i+'"]');if(!it)return;
+  it.classList.remove('ok');it.classList.add('bad');clearTimeout(it._t);it._t=setTimeout(()=>it.classList.remove('bad'),4000);});
 }
 function setupTrack(){
  const e=ex(),man=TR.mode!=='cam',si=nextSetIdx(e);
@@ -4104,7 +4260,17 @@ function setupTrack(){
  $('t33Dots').innerHTML=e.setsLog.map((s,k)=>`<i class="${s.done?'d':k===si?'c':''}"></i>`).join('');
  $('t33MHint').textContent=isTimeEx(e)?'撳一下開始計時':'做完一下，撳一下';
  if(isTimeEx(e)&&man){T.manTimer=null;}
- renderCount();
+ renderCount();renderKeys();
+}
+/* say how to set up before the first set (all points) and a short reminder before later sets; returns the time it needs */
+function setupCues(){
+ const e=ex(),c=C.analyserFor(e.id);if(!c||!c.setup)return 0;
+ const si=Math.max(0,nextSetIdx(e));
+ const keys=si===0?c.setup:c.setup.filter(k=>k==='setBrace'||k==='setGoblet').slice(0,2);
+ let ms=0;const lines=keys.map(k=>C.SAY[k]).filter(Boolean);
+ lines.forEach((t,k)=>{say(t,{maxAge:20000});ms+=t.length*230+350;});
+ if(lines.length)setCap(lines.join('\n'),Math.max(3800,ms),false);
+ return ms;
 }
 function setSetup(t,s){$('t33SetupT').textContent=t;$('t33SetupS').textContent=s||'';}
 function setCap(t,ms,bad){const c=$('t33Cap');c.textContent=t;c.className='t33-cap on'+(bad?' bad':'');clearTimeout(T.hideCap);T.hideCap=setTimeout(()=>c.classList.remove('on'),ms||3800);}
@@ -4146,7 +4312,7 @@ TR.frame=function(F,t,bc){
   if(!TR.seenT){TR.seenT=t;setSetup('睇到你喇','企定定…');}
   const sv=TR.coach?TR.coach.sview(F):F.view;
   if(cfg&&cfg.view!=='any'&&sv!==cfg.view&&sv!=='angle'&&t-TR.viewSaidT>10&&t-TR.seenT>0.6){TR.viewSaidT=t;const k=cfg.view==='side'?'wantSide':'wantFront';setCap(L[k],4000);say(L[k]);}
-  if(t-TR.seenT>0.8){$('t33Setup').classList.remove('on');say(L.seen,{now:true});setTimeout(()=>{if(T.phase==='track'&&TR.phase==='wait'&&!T.paused)countdown(beginCounting);},1300);TR.phase='wait';}
+  if(t-TR.seenT>0.8){$('t33Setup').classList.remove('on');say(L.seen,{now:true});const wait=setupCues();setTimeout(()=>{if(T.phase==='track'&&TR.phase==='wait'&&!T.paused)countdown(beginCounting);},1300+wait);TR.phase='wait';}
   return;
  }
  if(TR.phase!=='count')return;
@@ -4171,7 +4337,8 @@ function handleEv(ev,t){
    if(n>=tg)reached();
   }
  }else if(ev.type==='say'){
-  setCap(ev.text,3800,ev.pri>=2);say(ev.text,{kind:'say'});
+  if(ev.breath){setCap(ev.text,2600,false);say(ev.text,{kind:'say',maxAge:2500});return;}
+  setCap(ev.text,4200,ev.pri>=2);say(ev.text,{kind:'say'});flagKey(ev.key);
  }else if(ev.type==='view'){
   const k=ev.want==='side'?'wantSide':'wantFront';setCap(L[k],4000);say(L[k],{kind:'say'});
  }else if(ev.type==='partial'){
@@ -4342,14 +4509,15 @@ startWorkout=function(day){
  S.day=day;S.startTime=Date.now();S.activeIdx=null;S.cameraOn=false;S.paused=false;
  const lifts=getStore().lifts||{};
  S.exercises=WORKOUTS[day].map(e=>{const prev=lastLift(lifts,e.id);return{...e,targetSets:e.sets,targetReps:e.defaultReps,setsLog:Array(e.sets).fill(null).map(()=>({done:false,reps:0})),currentReps:0,completed:false,currentKg:prev&&prev.kg!=null?prev.kg:(e.defaultKg||0),lastTxt:prev?prev.txt:''};});
- open();vUnlock();showPlan();
- let plan={};try{plan=activePlan()||{};}catch(e){}
- say(TX.welcome(meta.zh),{now:true});if(plan.breathCue)say(L.breath);say(L.ready);
- setTimeout(()=>{if(T.open&&T.phase==='plan')showPlan();},700);   // after a resume restores the sets
+ open();vUnlock();
+ say(TX.welcome(meta.zh),{now:true});
+ const fo=firstOpen();if(fo<0)showPlan();else openDemo(fo,true);
+ if(fo>=0)say(TX.next(exName(S.exercises[fo])));
+ setTimeout(()=>{if(!T.open)return;const n=firstOpen();       // after a resume restores the sets
+  if(T.phase==='plan')showPlan();else if(T.phase==='demo'&&ex()&&ex().completed){if(n<0)showPlan();else openDemo(n);}},700);
 };
 window.T33={open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose,bodyCheck,VO};
 })();
-
 
 /* ═══ v33: share the family setup link (built on this phone from its own sync settings) ═══ */
 (function(){
@@ -4365,6 +4533,7 @@ window.T33={open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose
  const orig=renderSyncLine;
  window.renderSyncLine=renderSyncLine=function(){orig();const el=$('syncLine');if(el&&syncCfg().url&&!el.querySelector('.sync-share'))el.insertAdjacentHTML('beforeend','<button class="sync-btn sync-share" onclick="shareSyncLink()">🔗 分享</button>');};
 })();
+
 
 startupFamily();
 </script>
