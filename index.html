@@ -774,6 +774,11 @@ html.t33-lock .install-bar,html.t33-lock .mobile-log-fab,html.t33-lock .toast{di
 .t33-card{position:relative;}
 .t33-ovx{position:absolute;top:10px;right:10px;font-size:18px;}
 @media (max-height:520px){.t33-keys{display:none!important;}}
+/* v33.7: version label, camera restart button */
+.t33-perf{color:#ffffff80;font-size:10px;bottom:4px;}
+.t33-fix{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;padding:14px 20px;border-radius:14px;border:1px solid #ffffff55;background:#000000b0;color:#fff;font-size:17px;font-weight:600;}
+.t33-fix.on{display:block;}
+.if-ver{font-size:10px;opacity:.55;margin-left:8px;}
 
 </style>
 </head>
@@ -3825,6 +3830,7 @@ const FLOOR=new Set(['l3','h_slbridge','c3','c5','b5','m_deadbug','h_sidelr','h_
 const now=()=>performance.now();
 const DBG=(()=>{try{return localStorage.getItem('if33_dbg')==='1';}catch(e){return false;}})();
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const APP_VER='v33-7';window.IRONFORM_VER=APP_VER;
 
 /* ───────── voice ───────── */
 const VO={map:{},on:false,el:null,q:[],busy:false,cur:null,unl:false,capT:0};
@@ -3895,7 +3901,8 @@ async function ensureLM(){
  if(!TK.loading)TK.loading=(async()=>{
   await loadVision();
   const pref=localStorage.getItem('if33_model')||(IS_PHONE?'lite':'full');
-  try{TK.lm=await makeLM(pref,'GPU');TK.deleg='GPU';TK.model=pref;}
+  let dpref='GPU';try{dpref=localStorage.getItem('if33_deleg')||'GPU';}catch(e){}
+  try{TK.lm=await makeLM(pref,dpref);TK.deleg=dpref;TK.model=pref;}
   catch(e){TK.lm=await makeLM('lite','CPU');TK.deleg='CPU';TK.model='lite';}
  })();
  try{await TK.loading;}finally{TK.loading=null;}
@@ -3906,26 +3913,31 @@ async function camStart(force){
  if(!force&&TK.stream&&TK.stream.active&&tr&&tr.readyState==='live'){if(v.paused)try{await v.play();}catch(e){}return;}
  if(TK.stream){TK.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});TK.stream=null;}
  TK.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}}});
- const t2=TK.stream.getVideoTracks()[0];if(t2)t2.addEventListener('ended',()=>{if(TK.on)camRestart('ended');});
+ const t2=TK.stream.getVideoTracks()[0];
+ if(t2){t2.addEventListener('ended',()=>{if(TK.on)camRestart('ended');});
+  t2.addEventListener('mute',()=>{TK.mutedT=now();});t2.addEventListener('unmute',()=>{TK.mutedT=0;});}
+ TK.mutedT=0;
  v.srcObject=TK.stream;v.muted=true;v.playsInline=true;
  try{await v.play();}catch(e){}
  TK.vt=-1;TK.vtT=now();
  wake();
 }
 /* restart the camera when the picture stops moving (phone call, notification, iOS stall) */
-function camRestart(why){
+function camRestart(why,manual){
  if(TK.restarting||!T.open||T.phase!=='track'||!T.cam)return;
+ if(manual)TK.lastRestartT=-1e9;
  if(now()-(TK.lastRestartT||-1e9)<5000)return;TK.lastRestartT=now();
  TK.restarting=true;TK.restarts=(TK.restarts||0)+1;TK.lastWhy=why;
- camStart(true).catch(e=>{TK.err=String(e&&(e.name||e.message)||e);}).finally(()=>{TK.restarting=false;TK.vtT=now();});
+ diag('cam:'+why);
+ camStart(true).then(()=>{TK.camFail=0;}).catch(e=>{TK.err=String(e&&(e.name||e.message)||e);TK.camFail=(TK.camFail||0)+1;diag('camfail:'+TK.err);}).finally(()=>{TK.restarting=false;TK.vtT=now();showVer();});
 }
 function camStop(){
  loopStop();TK.infer=false;
  if(TK.stream){TK.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});TK.stream=null;}
  const v=$('t33Video');if(v){try{v.pause();}catch(e){}v.srcObject=null;}
- clearCv();unwake();
+ clearCv();unwake();const fb=$('t33Fix');if(fb)fb.classList.remove('on');
 }
-function loopStart(){if(TK.on)return;TK.on=true;TK.lastStep=now();TK.vtT=now();sched();clearInterval(TK.wd);TK.wd=setInterval(watchdog,700);}
+function loopStart(){showVer();if(TK.on)return;TK.on=true;TK.lastStep=now();TK.vtT=now();sched();clearInterval(TK.wd);TK.wd=setInterval(watchdog,700);}
 function loopStop(){
  TK.on=false;clearInterval(TK.wd);TK.wd=0;
  try{cancelAnimationFrame(TK.handle);}catch(e){}TK.handle=0;
@@ -3942,18 +3954,45 @@ function step(){
  try{
   const v=TK.video;
   if(TK.infer&&TK.lm&&!TK.rebuilding&&!document.hidden&&v&&v.readyState>=2&&v.videoWidth){
-   const t=now(),gap=TK.slow?66:31;
+   const t=now(),gap=TK.slow?66:(IS_PHONE?40:31);
    if(t-TK.lastRun>=gap){
     TK.lastRun=t;let ts=t;if(ts<=TK.lastTs)ts=TK.lastTs+1;TK.lastTs=ts;
-    const r=TK.lm.detectForVideo(v,ts);
+    const r=TK.lm.detectForVideo(IOS?feedFrame(v):v,ts);
+    staleCheck(r);
     const dt=now()-t;TK.inf=TK.n?TK.inf*0.92+dt*0.08:dt;TK.n++;TK.errN=0;TK.okT=now();
     onPose(r,ts/1000);perfCheck();
-    if(DBG&&TK.n%15===0){const pe=$('t33Perf');if(pe)pe.textContent=TK.model+'/'+TK.deleg+' '+TK.inf.toFixed(0)+'ms '+(TK.slow?'slow':'')+' r'+(TK.restarts||0)+' b'+(TK.rebuilds||0);}
+    if(TK.n%15===0)showVer();
    }
   }
  }catch(e){TK.err=String(e&&e.message||e);TK.errN=(TK.errN||0)+1;if(TK.errN>=6)rebuildLM('err');}
  sched();
 }
+/* iPhone: hand the pose model a small 2D copy of the frame, not the <video> itself
+   (WebKit can stall when the GPU reads straight from a live camera video) */
+function feedFrame(v){
+ let c=TK.fc;const w=v.videoWidth,h=v.videoHeight,W=Math.min(480,w),H=Math.round(h*W/w);
+ if(!c){c=TK.fc=document.createElement('canvas');TK.fctx=c.getContext('2d',{willReadFrequently:false});}
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+ TK.fctx.drawImage(v,0,0,W,H);return c;
+}
+/* the model keeps returning the very same pose while the picture moves: it is stuck */
+function staleCheck(r){
+ const lm=r&&r.landmarks&&r.landmarks[0];if(!lm){TK.sameN=0;return;}
+ const k=lm[0].x+lm[11].y*3+lm[23].x*7+lm[27].y*11;
+ if(k===TK.lastK)TK.sameN=(TK.sameN||0)+1;else{TK.sameN=0;TK.lastK=k;}
+ if(TK.sameN>45&&now()-(TK.vtT||0)<1000){TK.sameN=0;rebuildLM('stale');}
+}
+function frameSig(v){
+ try{if(!v.videoWidth)return TK.vt;let c=TK.sc;if(!c){c=TK.sc=document.createElement('canvas');c.width=16;c.height=12;TK.sctx=c.getContext('2d',{willReadFrequently:true});}
+  TK.sctx.drawImage(v,0,0,16,12);const d=TK.sctx.getImageData(0,0,16,12).data;let h=0;for(let i=0;i<d.length;i+=4)h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;return h;}
+ catch(e){return v.currentTime;}
+}
+/* short log of what the camera and tracker did, kept on the phone for checking later */
+function diag(s){try{const a=JSON.parse(localStorage.getItem('if33_diag')||'[]');const d=new Date();a.push(d.toISOString().slice(5,19)+' '+APP_VER+' '+s);while(a.length>30)a.shift();localStorage.setItem('if33_diag',JSON.stringify(a));}catch(e){}}
+function showVer(){const pe=$('t33Perf');if(!pe)return;
+ let s=APP_VER;if(TK.restarts||TK.rebuilds)s+=' · ↻'+((TK.restarts||0)+(TK.rebuilds||0));
+ if(DBG)s+=' · '+TK.model+'/'+TK.deleg+' '+(TK.inf||0).toFixed(0)+'ms'+(TK.slow?' slow':'');
+ pe.textContent=s;}
 /* never build a second pose model while one runs (that froze phones after a few seconds);
    if this phone is slow, just run fewer frames now and start with the small model next time */
 function perfCheck(){
@@ -3967,10 +4006,12 @@ function rebuildLM(why){
  TK.rebuilding=true;TK.rebuilds=(TK.rebuilds||0)+1;TK.lastWhy=why;
  const old=TK.lm;TK.lm=null;try{if(old)old.close();}catch(e){}
  const tmo=ms=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms));
- const deleg=(TK.rebuilds>2)?'CPU':TK.deleg;
+ const deleg=(IOS||TK.rebuilds>2)?'CPU':TK.deleg;
+ if(deleg==='CPU'&&TK.deleg!=='CPU'){try{localStorage.setItem('if33_deleg','CPU');}catch(e){}}
+ diag('model:'+why+'→'+deleg);
  Promise.race([makeLM('lite',deleg),tmo(15000)])
   .catch(()=>Promise.race([makeLM('lite','CPU'),tmo(15000)]).then(lm=>{TK.deleg='CPU';return lm;}))
-  .then(lm=>{TK.lm=lm;TK.model='lite';TK.n=0;TK.errN=0;TK.lastTs=0;})
+  .then(lm=>{TK.lm=lm;TK.model='lite';TK.n=0;TK.errN=0;TK.lastTs=0;if(deleg==='CPU')TK.deleg='CPU';showVer();})
   .catch(e=>{TK.err='rebuild '+String(e&&e.message||e);})
   .finally(()=>{TK.rebuilding=false;TK.okT=now();});
 }
@@ -3981,10 +4022,14 @@ function watchdog(){
  if(t-(TK.lastStep||0)>1200)sched();                       // frame loop died: start it again
  if(!v||document.hidden||!T.open||T.phase!=='track'||!T.cam)return;
  if(v.paused&&TK.stream)try{const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
- const ct=v.currentTime;
- if(ct!==TK.vt){TK.vt=ct;TK.vtT=t;}
+ /* a live camera's clock keeps running even when its picture freezes, so compare a tiny copy of the picture */
+ const sg=frameSig(v);
+ if(sg!==TK.vt){TK.vt=sg;TK.vtT=t;}
  const tr=TK.stream&&TK.stream.getVideoTracks()[0];
- if(!TK.restarting&&TK.stream&&((tr&&tr.readyState==='ended')||t-(TK.vtT||t)>2500))camRestart(tr&&tr.readyState==='ended'?'ended':'stall');
+ const muted=TK.mutedT&&t-TK.mutedT>2000;
+ if(!TK.restarting&&TK.stream&&((tr&&tr.readyState==='ended')||muted||t-(TK.vtT||t)>2500))camRestart(tr&&tr.readyState==='ended'?'ended':muted?'muted':'stall');
+ const stuck=t-(TK.vtT||t)>4000||t-(TK.okT||t)>6000||(TK.camFail||0)>=2;
+ const fb=$('t33Fix');if(fb)fb.classList.toggle('on',!!stuck);
  if(TK.infer&&TK.lm&&!TK.rebuilding&&t-(TK.vtT||t)<1000&&t-(TK.okT||t)>4000)rebuildLM('stuck');  // picture moves but no pose comes back
  if(t-(TK.okT||0)>1200)clearCv();                          // don't leave an old skeleton frozen on screen
 }
@@ -4106,6 +4151,7 @@ function mount(){
  <div class="t33-cap" id="t33Cap"></div>
  <div class="t33-setup" id="t33Setup"><div class="t33-frame"></div><div class="t33-sbox"><div class="t33-st" id="t33SetupT">準備鏡頭…</div><div class="t33-ss" id="t33SetupS"></div><button class="t33-btn t33-sec t33-sm" id="t33SetupMan">唔用鏡頭，自己數</button></div></div>
  <div class="t33-cd" id="t33Cd"></div>
+ <button class="t33-fix" id="t33Fix">鏡頭停咗？撳呢度重新開</button>
  <div class="t33-perf" id="t33Perf"></div>
 </section>
 <section id="t33Rest" class="t33-scr t33-rest">
@@ -4128,6 +4174,7 @@ function mount(){
  on('t33DemoX',()=>showPlan());on('t33DemoSay',()=>{const e=ex();say(DM32.demoSpeakText(e),{now:true});});
  on('t33DemoGo',()=>startSet(T.cam));on('t33DemoAlt',()=>{T.cam=!T.cam;renderDemoBtns();});on('t33DemoSkip',()=>skipEx());
  on('t33Plus',()=>bump(1));on('t33Minus',()=>bump(-1));on('t33Done',()=>endSet(true));on('t33Pause',pause);
+ on('t33Fix',()=>{vUnlock();TK.camFail=0;diag('tap');camRestart('tap',true);if(now()-(TK.okT||0)>6000)rebuildLM('tap');if(!TK.on)loopStart();});
  on('t33SetupMan',()=>{TR.mode='manual';T.cam=false;TK.infer=false;camStop();setupTrack();});
  on('t33RestX',()=>showPlan());on('t33RestAdd',()=>{T.restEnd+=15000;T.restTotal+=15;});on('t33RestGo',()=>restDone(false));
  on('t33Resume',resume);on('t33PauseX',resume);on('t33TrackBack',trackBack);on('t33PDemo',()=>{closePause();openDemo(T.i);});on('t33PList',()=>{closePause();showPlan();});
@@ -4516,7 +4563,10 @@ startWorkout=function(day){
  setTimeout(()=>{if(!T.open)return;const n=firstOpen();       // after a resume restores the sets
   if(T.phase==='plan')showPlan();else if(T.phase==='demo'&&ex()&&ex().completed){if(n<0)showPlan();else openDemo(n);}},700);
 };
-window.T33={open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose,bodyCheck,VO};
+/* version number on the home screen, so everyone can see which build they run */
+function homeVer(){const f=document.querySelector('.home-footer');if(!f||$('ifVer'))return;const sp=document.createElement('span');sp.id='ifVer';sp.className='if-ver';sp.textContent='版本 '+APP_VER;f.appendChild(sp);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',homeVer);else homeVer();
+window.T33={open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose,bodyCheck,VO,diag,ver:APP_VER};
 })();
 
 /* ═══ v33: share the family setup link (built on this phone from its own sync settings) ═══ */
