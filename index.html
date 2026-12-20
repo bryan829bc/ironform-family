@@ -779,6 +779,7 @@ html.t33-lock .install-bar,html.t33-lock .mobile-log-fab,html.t33-lock .toast{di
 .t33-fix{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;padding:14px 20px;border-radius:14px;border:1px solid #ffffff55;background:#000000b0;color:#fff;font-size:17px;font-weight:600;}
 .t33-fix.on{display:block;}
 .if-ver{font-size:10px;opacity:.55;margin-left:8px;}
+.if-ver-home{display:block;text-align:center;font-size:12px;opacity:.6;margin:18px 0 4px;}
 
 </style>
 <style id="v34css">
@@ -4031,7 +4032,7 @@ const FLOOR=new Set(['l3','h_slbridge','c3','c5','b5','m_deadbug','h_sidelr','h_
 const now=()=>performance.now();
 const DBG=(()=>{try{return localStorage.getItem('if33_dbg')==='1';}catch(e){return false;}})();
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const APP_VER='v34-1';window.IRONFORM_VER=APP_VER;
+const APP_VER='v34-2';window.IRONFORM_VER=APP_VER;
 
 /* ───────── voice ───────── */
 const VO={map:{},on:false,el:null,q:[],busy:false,cur:null,unl:false,capT:0};
@@ -4759,13 +4760,27 @@ startWorkout=function(day){
  S.exercises=WORKOUTS[day].map(e=>{const prev=lastLift(lifts,e.id);return{...e,targetSets:e.sets,targetReps:e.defaultReps,setsLog:Array(e.sets).fill(null).map(()=>({done:false,reps:0})),currentReps:0,completed:false,currentKg:prev&&prev.kg!=null?prev.kg:(e.defaultKg||0),lastTxt:prev?prev.txt:''};});
  open();vUnlock();
  say(TX.welcome(meta.zh),{now:true});
+ setTimeout(warmVoice,4000);
  const fo=firstOpen();if(fo<0)showPlan();else openDemo(fo,true);
  if(fo>=0)say(TX.next(exName(S.exercises[fo])));
  setTimeout(()=>{if(!T.open)return;const n=firstOpen();       // after a resume restores the sets
   if(T.phase==='plan')showPlan();else if(T.phase==='demo'&&ex()&&ex().completed){if(n<0)showPlan();else openDemo(n);}},700);
 };
+/* v34-2: after the first workout starts, quietly save every recorded voice clip on the phone (about 15 MB, once),
+   so counting and cues play without delay and still work with no signal. */
+function warmVoice(){
+ try{
+  if(!useClips()||!('serviceWorker' in navigator)||!navigator.serviceWorker.controller)return;
+  const files=[...new Set(Object.values(VO.map||{}))];if(!files.length)return;
+  const key='ironform_voice_warm';if(localStorage.getItem(key)===String(files.length))return;
+  let i=0,ok=0,busy=0;
+  const next=()=>{while(busy<2&&i<files.length){const f=files[i++];busy++;
+    fetch('voice/'+f).then(r=>{if(r.ok)ok++;}).catch(()=>{}).finally(()=>{busy--;if(i<files.length)setTimeout(next,60);else if(!busy&&ok===files.length)try{localStorage.setItem(key,String(files.length));}catch(e){}});}};
+  next();
+ }catch(e){}
+}
 /* version number on the home screen, so everyone can see which build they run */
-function homeVer(){const f=document.querySelector('.home-footer');if(!f||$('ifVer'))return;const sp=document.createElement('span');sp.id='ifVer';sp.className='if-ver';sp.textContent='版本 '+APP_VER;f.appendChild(sp);}
+function homeVer(){if($('ifVer'))return;const sp=document.createElement('div');sp.id='ifVer';sp.className='if-ver if-ver-home';sp.textContent='IRONFORM 版本 '+APP_VER;const sp2=document.querySelector('#h30Wrap .h30-spacer');if(sp2&&sp2.parentNode)sp2.parentNode.insertBefore(sp,sp2);else{const f=document.querySelector('.home-footer');if(f)f.appendChild(sp);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',homeVer);else homeVer();
 /* v34: every line the trainer can say, for making the recorded voice */
 function allLines(){

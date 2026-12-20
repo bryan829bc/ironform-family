@@ -1,16 +1,17 @@
 // IRONFORM service worker: lets the app open offline. The page itself is fetched fresh when online,
-// so a new version on Netlify reaches every phone. Sync requests to Google are never touched.
-const CACHE = 'ironform-v34-1';
+// so a new version on GitHub Pages reaches every phone. Sync requests to Google are never touched.
+const CACHE = 'ironform-v34-2';
 const MPCACHE = 'ironform-mp-1400';
+const VOICECACHE = 'ironform-voice-1'; // recorded voice clips: names never change, so they are kept across app versions
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MPCACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MPCACHE && k !== VOICECACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || /(^|\.)google(usercontent)?\.com$/.test(url.hostname)) return;
   if (url.origin === location.origin && /\/(vendor|voice)\//.test(url.pathname) && !/clips\.json$/.test(url.pathname)) {
     // 3D library and recorded voice clips: saved copy first (they never change under the same name)
-    e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
+    e.respondWith(caches.open(/\/voice\//.test(url.pathname) ? VOICECACHE : CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
     return;
   }
   if (req.mode === 'navigate' || url.origin === location.origin) {
