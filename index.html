@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK">
+<html lang="zh-Hant-HK" class="lt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
@@ -8,8 +8,8 @@
 <title>IRONFORM — 家庭健身訓練紀錄</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="IRONFORM">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#04060f">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f5fa">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script src="config.js"></script>
@@ -779,6 +779,190 @@ html.t33-lock .install-bar,html.t33-lock .mobile-log-fab,html.t33-lock .toast{di
 .t33-fix{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;padding:14px 20px;border-radius:14px;border:1px solid #ffffff55;background:#000000b0;color:#fff;font-size:17px;font-weight:600;}
 .t33-fix.on{display:block;}
 .if-ver{font-size:10px;opacity:.55;margin-left:8px;}
+
+</style>
+<style id="v34css">
+
+/* ═══ v34: light, calm theme + full-screen sheets with a clear "返回" button ═══ */
+html.lt{--bg:#f3f5fa;--panel:#ffffff;--card:#ffffff;--card2:#f4f6fb;--border:#e6eaf2;--border2:#d9dfeb;--accent:#2563eb;--green:#0f9f6e;--warn:#c2410c;--bad:#dc2626;--text:#0f172a;--text2:#475569;--text3:#64748b;--push:#ea580c;--pull:#2563eb;--legs:#7c3aed;
+ --r:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang HK','Noto Sans HK','Outfit',sans-serif;--m:var(--r);--b:var(--r);
+ --sh1:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.05);--sh2:0 10px 30px -12px rgba(15,23,42,.25);color-scheme:light;}
+html.lt,html.lt body{background:var(--bg);color:var(--text);}
+html.lt body{font-family:var(--r);}
+html.lt .home-bg{display:none;}
+html.lt .home-topbar{background:rgba(255,255,255,.86);border-bottom:1px solid var(--border);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);padding-top:calc(env(safe-area-inset-top) + 10px);}
+html.lt .logo{font-family:var(--r);font-weight:800;font-size:20px;letter-spacing:2px;color:var(--accent);text-shadow:none;}
+html.lt .logo em{color:var(--text);}
+html.lt .live-date{color:var(--text3);font-family:var(--r);letter-spacing:1px;}
+html.lt .pulse{background:var(--green);box-shadow:none;}
+html.lt .prof-chip{background:#eef2ff;border:1px solid #c7d2fe;color:var(--text);}
+html.lt .prof-chip .prof-chip-sw{color:var(--accent);border-left-color:#c7d2fe;}
+html.lt .h30-hi{color:var(--text);}
+html.lt .h30-today{background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 12%,#ffffff),#ffffff 70%);border:1px solid color-mix(in srgb,var(--tc) 30%,#e6eaf2);box-shadow:var(--sh2);}
+html.lt .h30-lbl{color:var(--text2);}
+html.lt .h30-day{color:var(--text);}
+html.lt .h30-sub,html.lt .h30-info{color:var(--text2);opacity:1;}
+html.lt .h30-start{background:var(--green);color:#fff;box-shadow:0 10px 24px -10px rgba(15,159,110,.7);letter-spacing:1px;}
+html.lt .h30-moves{background:#eff4ff;border:1px solid #c7d7fe;color:var(--accent);}
+html.lt .h30-moves:active{background:var(--accent);color:#fff;}
+html.lt .h30-sec{color:var(--text);}
+html.lt .day-card,html.lt .h30 .day-card{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);}
+html.lt .h30 .day-card{border-top:4px solid var(--gb,#2563eb);}
+html.lt .day-card.recommended::after{color:#fff;background:var(--green);border-color:var(--green);}
+html.lt .h30 .dc-name{color:var(--text);}
+html.lt .h30-stats div{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);}
+html.lt .h30-stats b{color:var(--accent);}
+html.lt .hist-entry{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);color:var(--text);}
+html.lt .hist-day{color:var(--accent);}
+html.lt .steps-card{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);}
+html.lt .steps-row input,html.lt .pe-row select,html.lt .pe-row input,html.lt .sync-form input{background:#f8fafc;border:1px solid var(--border2);color:var(--text);}
+html.lt .steps-save{background:var(--green);border-color:var(--green);color:#fff;}
+html.lt .prog-bar{background:#e8edf5;}
+html.lt .h30-tabs{background:rgba(255,255,255,.94);border-top:1px solid var(--border);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);}
+html.lt .h30-tab{color:#64748b;}
+html.lt .h30-tab.cur{color:var(--accent);}
+html.lt .h30-tab:active{background:#eef2f8;}
+html.lt .home-footer{background:#fff;border-top:1px solid var(--border);}
+html.lt .footer-hint,html.lt .save-status{color:var(--text3);}
+html.lt .sb-btn{background:#fff;border:1px solid var(--border2);color:var(--text);}
+html.lt .sb-btn:active,html.lt .sb-btn:hover{background:#eff4ff;border-color:var(--accent);color:var(--accent);}
+html.lt .mini-stats span{background:#fff;border-color:var(--border);}
+/* sheets and dialogs */
+html.lt .fam-modal-bg,html.lt .cal-modal-bg,html.lt .modal-bg,html.lt .demo-modal,html.lt .dm31-moves,html.lt .vh32{background:rgba(15,23,42,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+html.lt .fam-modal,html.lt .cal-modal,html.lt .modal-box,html.lt .demo-box,html.lt .dm31-mbox,html.lt .vh32-box{background:#fff;border:1px solid var(--border);box-shadow:0 24px 60px -20px rgba(15,23,42,.45);color:var(--text);}
+html.lt .fam-hdr,html.lt .cal-modal-hdr,html.lt .demo-head{background:#fff;border-bottom:1px solid var(--border);}
+html.lt .fam-ttl,html.lt .cal-modal-ttl,html.lt .demo-ttl{color:var(--text);font-family:var(--r);font-weight:800;letter-spacing:0;}
+html.lt .modal-ttl{color:var(--text);font-family:var(--r);font-weight:800;letter-spacing:0;}
+html.lt .modal-msg{color:var(--text2);}
+html.lt .modal-btn,html.lt .demo-btn{background:#f1f5f9;border:1px solid var(--border2);color:var(--text);font-family:var(--r);letter-spacing:0;}
+html.lt .modal-btn.primary,html.lt .demo-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+html.lt .modal-btn.apple{background:#111827;color:#fff;border-color:#111827;}
+html.lt .fam-foot{border-top:1px solid var(--border);}
+html.lt .prof-btn{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);color:var(--text);}
+html.lt .prof-btn.cur{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset;}
+html.lt .pe-row{background:#f8fafc;border:1px solid var(--border);}
+html.lt .prog-list{border-right:1px solid var(--border);}
+html.lt .prog-item{background:#fff;border:1px solid var(--border);color:var(--text);}
+html.lt .prog-item.sel{background:#eff4ff;border-color:var(--accent);}
+html.lt .prog-detail svg [stroke="#162038"]{stroke:#e5e9f1;}
+html.lt .fv-card{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);}
+html.lt .fv-rec{background:#f4f6fb;}
+html.lt .fv-btn,html.lt .sync-btn{background:#f1f5f9;border:1px solid var(--border2);}
+html.lt .sync-line,html.lt .sync-form{border-bottom:1px solid var(--border);}
+html.lt .fv-feed-row{border-bottom:1px solid var(--border);}
+html.lt .more-btn{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);color:var(--text);}
+html.lt .more-btn.danger{color:var(--bad);border-color:#fecaca;}
+html.lt .cal-right{background:#f8fafc;}
+html.lt .cal-left{border-right-color:var(--border);}
+html.lt .cal-nav-btn{border-color:var(--border2);color:var(--text);}
+html.lt .cal-month-lbl,html.lt .cal-detail-date{font-family:var(--r);letter-spacing:0;font-weight:800;}
+html.lt .cal-day{background:#fff;border-color:var(--border);}
+html.lt .cal-day.has-data{background:#ecfdf5;border-color:#6ee7b7;}
+html.lt .cal-day.selected{background:#eff4ff;}
+html.lt .cal-session,html.lt .cal-s-stat{background:#fff;}
+html.lt .cal-ex-list{border-top-color:var(--border);}
+html.lt .toast{background:#111827 !important;color:#fff;border-color:#111827;box-shadow:var(--sh2);}
+html.lt .toast.ok{background:#065f46 !important;border-color:#065f46;color:#fff;}
+html.lt .toast.warn{background:#9a3412 !important;border-color:#9a3412;color:#fff;}
+html.lt .demo-info,html.lt .demo-footer{border-color:var(--border);}
+html.lt .demo-target{color:var(--text);font-family:var(--r);letter-spacing:0;font-weight:800;}
+html.lt .demo-cue{background:#eff4ff;color:var(--text2);}
+html.lt .dm31-stage{background:#eef2f8;border-bottom-color:var(--border);}
+html.lt .dm31-hint{color:#64748b;}
+html.lt .dm31-mus{color:#c2410c;}
+html.lt .dm31-row.err b{color:#dc2626;}
+html.lt .dm31-row.ph b{color:#0f9f6e;}
+html.lt .dm31-mtabs button{background:#f1f5f9;border-color:var(--border2);color:var(--text2);}
+html.lt .dm31-mtabs button.on{background:#eff4ff;border-color:var(--accent);color:var(--accent);}
+html.lt .dm31-mrow{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);color:var(--text);}
+html.lt .dm31-th{background:#eef2f8;}
+html.lt .dm31-mfoot{border-top-color:var(--border);}
+html.lt .dm31-mgo{background:var(--accent);color:#fff;}
+html.lt .vh32-box h3{color:var(--text);}
+html.lt .vh32-box button{background:#f1f5f9;border-color:var(--border2);color:var(--text);}
+html.lt .vh32-box button.p{background:var(--green);color:#fff;}
+/* summary */
+html.lt .sum-hdr{background:#fff;border-bottom-color:var(--border);}
+html.lt .sum-ttl{font-family:var(--r);font-weight:900;letter-spacing:1px;color:var(--text);}
+html.lt .sum-sub-txt{font-family:var(--r);letter-spacing:0;color:var(--text2);}
+html.lt .sum-stat,html.lt .sum-item{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);}
+html.lt .sum-stat .sv{font-family:var(--r);font-weight:800;}
+html.lt .sum-stat .sl{font-family:var(--r);letter-spacing:0;font-size:12px;color:var(--text2);}
+html.lt .sum-stretch{background:#ecfdf5;border-color:#a7f3d0;}
+html.lt .sum-stretch .ss-ttl{font-family:var(--r);letter-spacing:0;font-weight:800;}
+html.lt .sum-ftr{border-top-color:var(--border);background:#fff;}
+html.lt .home-btn{background:#f1f5f9;border:1px solid var(--border2);color:var(--text);}
+/* old workout screen (kept as a fallback) */
+html.lt .workout-header{background:#fff;border-bottom:1px solid var(--border);}
+html.lt .side-panel{background:#fff;border-left:1px solid var(--border);}
+/* ── training screens: plan, move, rest and pause go light; the camera stays dark so the video reads ── */
+html.lt .t33{background:var(--bg);color:var(--text);}
+html.lt .t33-ic{background:#e9eef6;color:var(--text);}
+html.lt .t33-ghost{background:none;}
+html.lt .t33-bt2{color:var(--text2);}
+html.lt .t33-pri{background:var(--green);color:#fff;}
+html.lt .t33-sec{background:#e9eef6;color:var(--text);}
+html.lt .t33-dim{color:var(--text2);}
+html.lt .t33-link{color:var(--accent);}
+html.lt .t33-pi{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);color:var(--text);}
+html.lt .t33-pi.next{border-color:var(--green);background:#ecfdf5;}
+html.lt .t33-pn{background:#e9eef6;color:var(--text);}
+html.lt .t33-pi.done .t33-pn{background:var(--green);color:#fff;}
+html.lt .t33-ps,html.lt .t33-pr{color:var(--text2);}
+html.lt .t33-stage{background:#eef2f8;}
+html.lt .t33-stage-hint{color:#64748b;}
+html.lt .t33-stage.paused::after{color:#0f172aa0;}
+html.lt .t33-load{color:var(--text2);}
+html.lt .t33-float{background:linear-gradient(#eef2f8ee,#eef2f800);}
+html.lt .t33-dcard{background:#fff;box-shadow:0 -10px 30px -18px rgba(15,23,42,.35);}
+html.lt .t33-dmus{color:#c2410c;}
+html.lt .t33-chip{background:#f1f5f9;color:var(--text);}
+html.lt .t33-chip.t33-dim{color:var(--text2);}
+html.lt .t33-kg button{background:#e2e8f0;color:var(--text);}
+html.lt .t33-steps li{color:var(--text);}
+html.lt .t33-steps b{color:var(--green);}
+html.lt .t33-steps li:nth-child(3) b{color:#dc2626;}
+html.lt .t33-place{background:#f4f6fb;color:var(--text2);}
+html.lt .t33-rest{background:radial-gradient(circle at 50% 22%,#e7efff,var(--bg) 70%);}
+html.lt .t33-rbg{stroke:#e2e8f0;}
+html.lt .t33-rfg{stroke:var(--green);}
+html.lt .t33-last{background:#fff;border:1px solid var(--border);box-shadow:var(--sh1);}
+html.lt .t33-lt,html.lt .t33-nl{color:var(--text2);}
+html.lt .t33-lf{color:var(--text);}html.lt .t33-lf.bad{color:#c2410c;}html.lt .t33-lf.good{color:var(--green);}
+html.lt .t33-ns{color:var(--text2);}
+html.lt .t33-ov{background:rgba(15,23,42,.45);}
+html.lt .t33-card{background:#fff;color:var(--text);box-shadow:0 24px 60px -20px rgba(15,23,42,.45);}
+html.lt .t33-ovs{color:var(--text2);}
+html.lt .t33-track{background:#000;color:#fff;}
+html.lt .t33-track .t33-ic{background:#000000a0;color:#fff;}
+html.lt .t33-manual{background:radial-gradient(circle at 50% 45%,#ffffff,var(--bg) 70%);color:var(--text);}
+html.lt .t33-track.man .t33-mhint{color:var(--text2);}
+html.lt .t33-track.man .t33-ttop .t33-tname,html.lt .t33-track.man .t33-tset{background:#fff;color:var(--text);box-shadow:var(--sh1);}
+html.lt .t33-track.man .t33-count,html.lt .t33-track.man .t33-rb{background:#fff;color:var(--text);box-shadow:var(--sh1);}
+html.lt .t33-track.man .t33-ok{background:var(--green);color:#fff;}
+html.lt .t33-track.man .t33-cn{color:var(--green);}
+html.lt .t33-track.man .t33-ct{color:var(--text2);}
+html.lt .t33-track.man .t33-back{background:#fff;color:var(--text);}
+html.lt .t33-track.man .t33-keys{background:#fff;box-shadow:var(--sh1);}
+html.lt .t33-track.man .t33-ki{color:var(--text);}
+html.lt .t33-track.man .t33-cap{background:#111827e6;color:#fff;}
+
+/* ── one way back on every sheet: a big "‹ 返回" on the left of each header ── */
+.v34-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 14px 0 8px;border-radius:22px;border:0;background:#e9eef6;color:#0f172a;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent;}
+.v34-back b{font-size:26px;line-height:1;margin-top:-3px;font-weight:600;}
+.v34-back:active{background:#dbe3ef;}
+.fam-hdr,.cal-modal-hdr,.demo-head{gap:10px;}
+.fam-hdr .v34-back,.cal-modal-hdr .v34-back,.demo-head .v34-back{order:-1;}
+.fam-hdr .fam-ttl,.cal-modal-hdr .cal-modal-ttl{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v34-hide{display:none !important;}
+/* phones: sheets fill the screen and sit below the status bar, so the back button is always reachable */
+@media (max-width:700px){
+ .fam-modal-bg,.cal-modal-bg,.dm31-moves,.demo-modal{padding:0 !important;align-items:stretch !important;}
+ .fam-modal,.cal-modal,.dm31-mbox,.demo-box{width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;border-radius:0 !important;border:0 !important;}
+ .fam-hdr,.cal-modal-hdr,.demo-head{padding-top:calc(env(safe-area-inset-top) + 10px) !important;padding-left:calc(env(safe-area-inset-left) + 12px) !important;padding-right:calc(env(safe-area-inset-right) + 14px) !important;}
+ .fv-body,.more-list,.prof-list,.pe-list,.prog-body,.cal-body,.dm31-mlist{padding-bottom:calc(env(safe-area-inset-bottom) + 16px) !important;}
+ .fam-foot,.dm31-mfoot,.demo-footer{padding-bottom:calc(env(safe-area-inset-bottom) + 12px) !important;}
+}
 
 </style>
 </head>
@@ -2278,7 +2462,7 @@ var RIG32=(function(){
 const T=THREE,V3=(x,y,z)=>new T.Vector3(x,y,z),D2R=Math.PI/180;
 /* body sizes */
 const SZ={hipW:9.5,hipDn:3,spine:48,shW:17.5,shDn:3,thigh:44,shin:43,uarm:29,farm:25,neck:7,headR:[9.6,11.6,7.8]};
-const COL={body:0xd7dbe1,mus:0xc6ccd4,act:0xff5a2c,actE:0x6a1600,shorts:0x263149,shoe:0x2c3039,sole:0xe8e8e8,prop:0x6b7a94,propD:0x46536b,wood:0x8a6a4a,db:0x3d4350,dbH:0x9aa3b2,mat:0x1f6f6a,wall:0x2a3550,bar:0xb8c0cc};
+const COL={body:0xa3aec0,mus:0x95a1b5,act:0xff5a2c,actE:0x6a1600,shorts:0x263149,shoe:0x2c3039,sole:0xe8e8e8,prop:0x6b7a94,propD:0x46536b,wood:0x8a6a4a,db:0x3d4350,dbH:0x9aa3b2,mat:0x1f6f6a,wall:0x2a3550,bar:0xb8c0cc};
 /* ── frames ── */
 function rotAbout(v,axis,a){return v.clone().applyAxisAngle(axis,a);}
 function frames(P){
@@ -2909,14 +3093,14 @@ function makeWorld(canvas,small){
  rend.setPixelRatio(Math.min(window.devicePixelRatio||1,small?1.5:2));
  rend.shadowMap.enabled=true;rend.shadowMap.type=T.PCFSoftShadowMap;
  if('outputColorSpace' in rend)rend.outputColorSpace=T.SRGBColorSpace;
- const sc=new T.Scene();sc.background=new T.Color(0x0e1729);sc.fog=new T.Fog(0x0e1729,650,1300);
- sc.add(new T.HemisphereLight(0xe8efff,0x1b2336,1.15));
+ const sc=new T.Scene();sc.background=new T.Color(0xeef2f8);sc.fog=new T.Fog(0xeef2f8,650,1300);
+ sc.add(new T.HemisphereLight(0xffffff,0x9aa8c0,1.15));
  const key=new T.DirectionalLight(0xffffff,1.9);key.position.set(160,330,230);key.castShadow=true;
  key.shadow.mapSize.set(small?512:1024,small?512:1024);const sc2=key.shadow.camera;sc2.left=-230;sc2.right=230;sc2.top=260;sc2.bottom=-160;sc2.near=50;sc2.far=900;key.shadow.bias=-0.0006;key.shadow.radius=4;
  sc.add(key);sc.add(key.target);
  const rim=new T.DirectionalLight(0x9fc4ff,0.75);rim.position.set(-220,180,-200);sc.add(rim);
- const fl=new T.Mesh(new T.CircleGeometry(700,64),new T.MeshStandardMaterial({color:0x1a2740,roughness:0.95}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
- const ring=new T.Mesh(new T.RingGeometry(118,121,72),new T.MeshBasicMaterial({color:0x27406a}));ring.rotation.x=-Math.PI/2;ring.position.y=0.15;sc.add(ring);
+ const fl=new T.Mesh(new T.CircleGeometry(700,64),new T.MeshStandardMaterial({color:0xdde4ef,roughness:0.95}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+ const ring=new T.Mesh(new T.RingGeometry(118,121,72),new T.MeshBasicMaterial({color:0xb8c6dc}));ring.rotation.x=-Math.PI/2;ring.position.y=0.15;sc.add(ring);
  const fig=R.build();sc.add(fig.group);
  fig.group.traverse(o=>{if(o.isMesh){o.castShadow=true;}});
  const cam=new T.PerspectiveCamera(34,1,1,3000);
@@ -2927,7 +3111,7 @@ function setDemo(w,id){
  if(w.props){w.sc.remove(w.props);w.props=null;}
  if(w.stripes){w.sc.remove(w.stripes);w.stripes=null;}
  if(def.props&&def.props.length){w.props=w.R.props(def.props);w.props.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});w.sc.add(w.props);}
- if(def.stripe){const g=new w.T.Group(),m=new w.T.MeshBasicMaterial({color:0x2f4a78});
+ if(def.stripe){const g=new w.T.Group(),m=new w.T.MeshBasicMaterial({color:0xc3cfe2});
   for(let x=-300;x<=500;x+=def.stripe){const s=new w.T.Mesh(new w.T.PlaneGeometry(2.2,70),m);s.rotation.x=-Math.PI/2;s.position.set(x,0.2,0);g.add(s);}
   w.stripes=g;w.sc.add(g);}
  w.ring.visible=!def.follow;
@@ -3096,9 +3280,9 @@ function voiceStopClips(){_clipQ=[];_clipBusy=false;if(_clipEl)try{_clipEl.pause
 function clipsOn(){return _clipsReady&&localStorage.getItem('ironform_voice_mode')!=='tts';}
 try{if(typeof fetch==='function')fetch('voice/clips.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{CLIPS=j||{};_clipsReady=Object.keys(CLIPS).length>0;try{setVUI(false);}catch(e){}}).catch(()=>{});}catch(e){}
 function sayIt(text,opts,sync){
- text=String(text||'').replace(/(^|[^十一二三四五六七八九])二(?=[組下秒個分])/g,'$1兩');
+ text=String(text||'').replace(/(^|[^第十一二三四五六七八九])二(?=[組下秒個分])/g,'$1兩');
  voiceCaption(text);
- if(clipsOn()){const pl=clipPlan(text);if(pl.files.length){voiceUnlock();playClips(pl.files,sync||(opts&&opts.priority));return;}}
+ if(clipsOn()){const whole=CLIPS[String(text).trim()];if(whole){voiceUnlock();playClips([whole],sync||(opts&&opts.priority));return;}const pl=clipPlan(text);if(pl.files.length&&!pl.miss){voiceUnlock();playClips(pl.files,sync||(opts&&opts.priority));return;}if(pl.files.length&&pl.miss&&!canSpeakCant()){voiceUnlock();playClips(pl.files,sync||(opts&&opts.priority));return;}}
  if(!canSpeakCant()){if(!clipsOn())noCantHelp();return;}
  voiceUnlock();if(sync)_speakSync(text,opts);else _speak(text,opts);}
 const _speak=speak,_speakSync=speakSync;
@@ -3324,7 +3508,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    Landmarks: MediaPipe BlazePose 33 points. Image points are turned into pixels (x*w, y*h) so angles are
    not stretched by the video's shape. Joint angles use the 3D "world" points, so they hold from any camera angle. */
 (function(G){
-const I={nose:0,lear:7,rear:8,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27,ra:28,lhe:29,rhe:30,lf:31,rf:32};
+const I={nose:0,lear:7,rear:8,ls:11,rs:12,le:13,re:14,lw:15,rw:16,li:19,ri:20,lh:23,rh:24,lk:25,rk:26,la:27,ra:28,lhe:29,rhe:30,lf:31,rf:32};
 const DEG=180/Math.PI;
 /* ── One-Euro filter: smooth when still, quick when moving ── */
 function OneEuro(minCut,beta,dCut){this.mc=minCut;this.b=beta;this.dc=dCut||1;this.x=null;this.dx=0;this.t=0;}
@@ -3428,8 +3612,15 @@ function feats(S){
  F.earOk=V(near+'ear')>=0.5;F.hunch2=F.earOk?180-ang2(n('ear'),n('s'),n('h')):0;
  { const he=n('he'),to=n('f'),dir=Math.sign(to.x-he.x)||1,fl=Math.max(Math.abs(to.x-he.x),F.leg*0.1);
    const h=n('h'),sh=n('s'),k=n('k'),an=n('a'),ea=F.earOk?n('ear'):sh;const com=((h.x+sh.x)/2)*0.43+ea.x*0.08+((n('e').x+n('w').x)/2)*0.12+((h.x+k.x)/2)*0.2+((k.x+an.x)/2)*0.12+((he.x+to.x)/2)*0.05;F.bal=(com-(he.x+to.x)/2)*dir/fl;F.footOk=V(near+'he')>=0.5&&V(near+'f')>=0.5;}
+ // v34 wrists: bend between forearm and hand (0 = straight), only when the hand points are clear
+ { const wb=(e,w,i)=>(V(w)>=0.7&&V(i)>=0.7&&V(e)>=0.6)?180-ang(Wd(e),Wd(w),Wd(i)):NaN;
+   F.wristBendL=wb('le','lw','li');F.wristBendR=wb('re','rw','ri');
+   // forearm tilt from straight up (front view), 0 = wrist right above the elbow
+   F.forearmL=fromVert(P('le'),P('lw'));F.forearmR=fromVert(P('re'),P('rw'));
+   // v34 elbow flare: upper arm away from the torso in 3D (about 45 = tucked, 90 = straight out to the side)
+   F.flareL=ang(Wd('lh'),Wd('ls'),Wd('le'));F.flareR=ang(Wd('rh'),Wd('rs'),Wd('re'));F.flare=near==='l'?F.flareL:F.flareR; }
  // hands: how far below the shoulders (in torso lengths); goblet hold sits about 0.2 to 0.5
- F.handLow=((P('lw').y+P('rw').y)/2-sm.y)/F.T;
+ F.handLow=((P('lw').y+P('rw').y)/2-sm.y)/F.T;F.handUp=-F.handLow;
  return F;
 }
 /* map short side names in the near-side helper */
@@ -3437,17 +3628,17 @@ I.lf=31;I.rf=32;I.lhe=29;I.rhe=30;I.lear=7;I.rear=8;
 
 /* ═══ spoken comments (every line here becomes a recorded clip) ═══ */
 const SAY={
- caveL:'左膝頭向內塌咗，推返出去對住腳尖',caveR:'右膝頭向內塌咗，推返出去對住腳尖',caveB:'兩邊膝頭都向內塌咗，膝頭向外推',
- frontCave:'前面隻膝頭向內，對準第二隻腳趾',bentCave:'彎嗰隻膝頭向內，對住腳尖',stepCave:'踩上去嗰隻膝頭唔好向內',
+ caveL:'小心，左膝頭向內塌咗，咁會傷膝關節。膝頭推返出去，對住腳尖',caveR:'小心，右膝頭向內塌咗，咁會傷膝關節。膝頭推返出去，對住腳尖',caveB:'小心，兩邊膝頭都向內塌咗，咁會傷膝關節。膝頭向外推，對住腳尖',
+ frontCave:'小心，前面隻膝頭向內，會傷膝頭。對準第二隻腳趾',bentCave:'小心，彎嗰隻膝頭向內，會傷膝頭。對住腳尖',stepCave:'小心，踩上去嗰隻膝頭向內，會傷膝頭。對住腳尖',
  shiftL:'重心偏咗去左邊，兩隻腳平均企',shiftR:'重心偏咗去右邊，兩隻腳平均企',
  shTiltL:'左邊膊頭低咗，擺平佢',shTiltR:'右邊膊頭低咗，擺平佢',
  leanL:'上身傾咗去左邊，企直',leanR:'上身傾咗去右邊，企直',
- pelvisL:'左邊盤骨低咗，擺平佢',pelvisR:'右邊盤骨低咗，擺平佢',pelvis:'盤骨擺平，唔好一邊跌落嚟',
+ pelvisL:'左邊盤骨跌低咗，擺平佢，唔係腰會受力唔平均',pelvisR:'右邊盤骨跌低咗，擺平佢，唔係腰會受力唔平均',pelvis:'盤骨擺平，唔好一邊跌落嚟',
  sitDeeper:'再坐低啲，屁股掂到張椅先起身',squatDeeper:'再蹲深少少',lungeDeeper:'後膝再落低啲',sideDeeper:'再坐深少少',
  standTall:'企返直先做下一下',chestUp:'胸口挺起，上身唔好太向前',
  slowDown:'慢慢嚟，落嘅時候數兩秒',slowAlt:'慢慢嚟，控制住',
- sag:'腰跌咗落嚟，收緊個肚',pike:'屁股太高，放低成一直線',pushDeeper:'胸口再落低啲',wallDeeper:'再靠近牆啲',lockout:'推返到手伸直',
- pressUnevenL:'左手慢咗，兩隻手一齊推',pressUnevenR:'右手慢咗，兩隻手一齊推',pressFull:'推到手伸直先放',pressLow:'放低到膊頭先再推',leanBack:'唔好向後仰，收緊個肚',
+ sag:'小心，腰跌咗落嚟，會傷腰。收緊個肚，由頭到腳一條直線',pike:'屁股太高，放低成一直線',pushDeeper:'胸口再落低啲',wallDeeper:'再靠近牆啲',lockout:'推返到手伸直',
+ pressUnevenL:'左手慢咗，兩隻手一齊推',pressUnevenR:'右手慢咗，兩隻手一齊推',pressFull:'推到手伸直先放',pressLow:'放低到膊頭先再推',leanBack:'小心，唔好向後仰，會傷腰。收緊個肚',
  rowHigher:'拉高啲，手踭拉過個身',rowBody:'上身定住，唔好企起身借力',rowLean:'再向前傾多啲，背部平直',yHigher:'舉高啲，擺成 Y 字',
  bridgeHigher:'推高啲，屁股夾實',bridgeHold:'頂部停一停先落',
  flyWider:'打開大啲，手踭輕輕掂地',flyLock:'手踭微微屈，唔好鎖死',
@@ -3464,14 +3655,17 @@ const SAY={
  pullFull:'慢慢放低到手伸直',pullHigher:'拉高啲，下巴過槓',
  deadbugSlow:'慢慢伸，腰貼實地',
  stanceNarrow:'兩隻腳再企開啲，同膊頭差唔多闊',stanceWide:'兩隻腳企得太開，收窄少少，同膊頭差唔多闊',
- roundBack:'唔好寒背，胸口挺起，膊頭向後',weightToes:'重心太前，放返落腳掌中間',weightHeels:'重心太後，放返落腳掌中間',
- heelsUp:'腳踭離咗地，踩實腳踭，重心放中間',gobletLow:'啞鈴攬實喺心口，唔好跌落嚟',
+ roundBack:'小心，寒背會傷腰。胸口挺起，背部打直',weightToes:'重心太前，放返落腳掌中間',weightHeels:'重心太後，放返落腳掌中間',
+ heelsUp:'腳踭離咗地，膝頭會受力多咗。踩實腳踭，重心放中間',gobletLow:'啞鈴攬實喺心口，唔好跌落嚟',
  breathIn:'吸氣，收緊個肚，慢慢落',breathUp:'呼氣，發力企返起身',breathPush:'呼氣，推返上去',breathWork:'發力嗰陣呼氣',
  setStance:'兩隻腳企開，同膊頭差唔多闊，腳尖微微向外',setGoblet:'啞鈴攬實喺心口，手踭向下',
  setBrace:'吸一啖氣，收緊個肚，好似準備俾人打一拳咁',setShoulders:'膊頭向後向下，夾少少肩胛骨，胸口挺起',
  setFoot:'重心放喺腳掌中間，腳踭唔好離地',setPlank:'手放喺膊頭下面，由頭到腳成條直線',
  setHinge:'屁股向後推，背部打直，膝頭微屈',setLunge:'上身企直，前腳成隻腳掌踩實',
- setElbows:'手踭貼住個身，膊頭放鬆',setBridge:'腳踭踩實地，夾實屁股先推上去',setTall:'企直，眼望前面'
+ setElbows:'手踭貼住個身，膊頭放鬆',
+ flare:'小心，手踭打得太開，會傷膊頭。手踭收埋，同身體大約四十五度',flareFloor:'手踭唔好打到成一字，會傷膊頭，收埋少少',
+ wristBendL:'左手手腕屈咗，擺直佢對住前臂，唔係會傷手腕',wristBendR:'右手手腕屈咗，擺直佢對住前臂，唔係會傷手腕',
+ pressForearm:'前臂要企直，手腕喺手踭正上面，唔係會傷膊頭',setWrist:'揸實啞鈴，手腕擺直，唔好屈',setBridge:'腳踭踩實地，夾實屁股先推上去',setTall:'企直，眼望前面'
 };
 
 /* ═══ analysers ═══
@@ -3480,11 +3674,11 @@ const SAY={
 const KN=['lk','rk'],HP=['lh','rh'],SH=['ls','rs'],EL=['le','re'],WR=['lw','rw'],FT=['la','ra'];
 /* a three-quarter view (~0.33-0.5) reads both ways badly, so it gets neither set of checks */
 const frontish=F=>F.vr==null?F.view==='front':F.vr>0.5,sideish=F=>F.vr==null?F.view==='side':F.vr<0.33;
-const caveFault={ph:'bot',sev:3,j:KN,t:F=>{if(!frontish(F))return false;const L=F.caveL>0.2,R=F.caveR>0.2;return L&&R?'B':L?'L':R?'R':false;},k:s=>({L:'caveL',R:'caveR',B:'caveB'})[s]};
+const caveFault={ph:'bot',sev:3,j:KN,t:F=>{if(!frontish(F))return false;const L=F.caveL>0.18,R=F.caveR>0.18;return L&&R?'B':L?'L':R?'R':false;},k:s=>({L:'caveL',R:'caveR',B:'caveB'})[s]};
 const shiftFault={ph:'bot',sev:2,j:HP,t:F=>frontish(F)&&Math.abs(F.shift)>0.3?F.lr(F.shift):false,k:s=>s==='L'?'shiftL':'shiftR'};
-const shFault={ph:'all',sev:1,j:SH,t:F=>frontish(F)&&Math.abs(F.shTiltW)>8?F.lr(F.shTiltW):false,k:s=>s==='L'?'shTiltL':'shTiltR'};
+const shFault={ph:'all',sev:1,j:SH,t:F=>frontish(F)&&Math.abs(F.shTiltW)>7?F.lr(F.shTiltW):false,k:s=>s==='L'?'shTiltL':'shTiltR'};
 const leanFault={ph:'all',sev:2,j:SH,t:F=>frontish(F)&&Math.abs(F.lean3)>0.17?F.lr(F.lean3):false,k:s=>s==='L'?'leanL':'leanR'};
-const pelvisFault={ph:'all',sev:2,j:HP,t:F=>frontish(F)&&Math.abs(F.hipTiltW)>7?F.lr(F.hipTiltW):false,k:s=>s==='L'?'pelvisL':'pelvisR'};
+const pelvisFault={ph:'all',sev:2,j:HP,t:F=>frontish(F)&&Math.abs(F.hipTiltW)>6?F.lr(F.hipTiltW):false,k:s=>s==='L'?'pelvisL':'pelvisR'};
 const pelvis3Fault={ph:'top',sev:2,j:HP,t:F=>F.pelvisTilt3>11,k:()=>'pelvis'};
 const stanceF=(lo,hi)=>({ph:'all',sev:2,j:FT,t:F=>frontish(F)?(F.stance3<lo?'N':F.stance3>hi?'W':false):false,k:s=>s==='N'?'stanceNarrow':'stanceWide'});
 const stanceFault=stanceF(0.72,2.1);
@@ -3493,19 +3687,26 @@ const trueSide=F=>F.vr==null?F.view==='side':F.vr<0.3;
 const backFault={ph:'all',sev:3,j:SH,t:F=>trueSide(F)&&F.earOk&&(F.hunch2>34||F._base&&F._base.hunch2!=null&&F.hunch2-F._base.hunch2>14),k:()=>'roundBack'};
 const balFault={ph:'bot',sev:2,j:FT,t:F=>sideish(F)&&F.footOk?(F.bal>0.35?'T':F.bal<-0.75?'H':false):false,k:s=>s==='T'?'weightToes':'weightHeels'};
 const heelFault={ph:'bot',sev:3,j:FT,t:F=>trueSide(F)&&F.footOk&&F._base&&F.heelUp-F._base.heelUp>0.12,k:()=>'heelsUp'};
+/* v34: wrist bent under the weight (hand points are rough on phones, so it must last most of a second) */
+const wristF=(th)=>({ph:'all',sev:2,j:WR,hold:0.7,t:F=>{const L=F.wristBendL>th,R=F.wristBendR>th;return L&&R?(F.wristBendL>=F.wristBendR?'L':'R'):L?'L':R?'R':false;},k:s=>s==='L'?'wristBendL':'wristBendR'});
+const wristFault=wristF(40);
+/* v34: push-up elbows flaring straight out to the side (shoulder strain) */
+const flareFault={ph:'bot',sev:3,j:EL,hold:0.4,t:F=>F.flare>80,k:()=>'flare'};
+/* v34: dumbbells at the shoulders with the forearms leaning in or out */
+const forearmFault={ph:'all',sev:2,j:WR,hold:0.6,t:F=>{if(!frontish(F)||F.handUp>0.8||F.handUp<0.15)return false;const L=F.forearmL>28,R=F.forearmR>28;return L||R?'X':false;},k:()=>'pressForearm'};
 const slow=(sec,key)=>({rep:R=>R.dur<sec,k:key||'slowDown',sev:1});
 const A={
  squat:{view:'any',sig:F=>F.sv==='side'?F.knee2:F.kneeAvg,mode:'down',lo:110,hi:160,need:['lh','rh','lk','rk','la','ra'],base:true,ecc:true,br:['breathIn','breathUp'],
-  pre:[stanceFault],faults:[caveFault,backFault,balFault,chestFault,shiftFault,leanFault,shFault],rep:[slow(1.3)],partial:'squatDeeper',
-  setup:['setStance','setFoot','setBrace'],keys:[['兩腳同膊頭一樣闊',['stanceNarrow','stanceWide']],['膝頭對住腳尖',['caveL','caveR','caveB']],['胸口挺起，背部打直',['chestUp','roundBack']],['重心喺腳掌中間',['weightToes','weightHeels','heelsUp','shiftL','shiftR']]]},
+  pre:[stanceFault],faults:[caveFault,backFault,balFault,chestFault,shiftFault,leanFault,pelvisFault,shFault],rep:[slow(1.3)],partial:'squatDeeper',
+  setup:['setStance','setFoot','setBrace'],keys:[['兩腳同膊頭一樣闊',['stanceNarrow','stanceWide']],['膝頭對住腳尖',['caveL','caveR','caveB']],['胸口挺起，背部打直',['chestUp','roundBack']],['盤骨擺平',['pelvisL','pelvisR']],['重心喺腳掌中間',['weightToes','weightHeels','heelsUp','shiftL','shiftR']]]},
  lunge:{view:'front',sig:F=>F.knee,mode:'down',lo:105,hi:155,need:['lh','rh','lk','rk','la','ra'],side:F=>F.kneeL<F.kneeR?'L':'R',
   faults:[{ph:'bot',sev:3,j:KN,t:F=>frontish(F)&&(F.kneeL<F.kneeR?F.caveL:F.caveR)>0.22,k:()=>'frontCave'},leanFault,pelvisFault],rep:[slow(1.3)],partial:'lungeDeeper'},
  sidelunge:{view:'front',sig:F=>F.knee,mode:'down',lo:118,hi:160,need:['lh','rh','lk','rk','la','ra'],side:F=>F.kneeL<F.kneeR?'L':'R',
   faults:[{ph:'bot',sev:3,j:KN,t:F=>(F.kneeL<F.kneeR?F.caveL:F.caveR)>0.25,k:()=>'bentCave'},shFault],rep:[slow(1.2)],partial:'sideDeeper'},
  pushup:{view:'side',sig:F=>F.elbowAvg,mode:'down',lo:95,hi:150,need:['s','e','w','h','a'],nearSide:true,
-  faults:[{ph:'all',sev:3,j:HP,t:F=>F.sag>0.13,k:()=>'sag'},{ph:'all',sev:2,j:HP,t:F=>F.sag<-0.16,k:()=>'pike'}],rep:[slow(1.1)],partial:'pushDeeper'},
- press:{view:'front',sig:F=>F.elbowAvg,mode:'up',lo:100,hi:140,need:['ls','rs','le','re','lw','rw'],
-  faults:[{ph:'top',sev:2,j:WR,t:F=>Math.abs(F.wristLevel)>0.28?(F.wristLevel>0?'L':'R'):false,k:s=>s==='L'?'pressUnevenL':'pressUnevenR'},{ph:'top',sev:2,j:SH,t:F=>F.torso3>16,k:()=>'leanBack'},shFault],
+  faults:[{ph:'all',sev:3,j:HP,t:F=>F.sag>0.12,k:()=>'sag'},{ph:'all',sev:2,j:HP,t:F=>F.sag<-0.16,k:()=>'pike'},flareFault],rep:[slow(1.1)],partial:'pushDeeper'},
+ press:{view:'front',sig:F=>F.elbowAvg,mode:'up',lo:100,hi:140,need:['ls','rs','le','re','lw','rw'],pre:[forearmFault],
+  faults:[{ph:'top',sev:2,j:WR,t:F=>Math.abs(F.wristLevel)>0.28?(F.wristLevel>0?'L':'R'):false,k:s=>s==='L'?'pressUnevenL':'pressUnevenR'},{ph:'top',sev:2,j:SH,t:F=>F.torso3>16,k:()=>'leanBack'},shFault,forearmFault,wristFault],
   rep:[slow(1.1,'slowAlt')],partial:'pressFull'},
  row:{view:'side',sig:F=>F.elbow,mode:'down',lo:105,hi:132,need:['s','e','w','h'],nearSide:true,
   faults:[{ph:'all',sev:2,j:SH,t:F=>F._base&&F.torsoV<F._base.torsoV-16,k:()=>'rowBody'}],rep:[slow(1.2)],partial:'rowHigher',base:true},
@@ -3518,10 +3719,10 @@ const A={
  fly:{view:'any',sig:F=>F.wristGap,mode:'up',lo:1.4,hi:2.3,need:['ls','rs','lw','rw','le','re'],
   faults:[{ph:'all',sev:1,j:EL,t:F=>F.elbowAvg>172,k:()=>'flyLock'}],rep:[slow(1.3)],partial:'flyWider'},
  curl:{view:'any',sig:F=>F.elbowAvg,mode:'down',lo:65,hi:145,need:['ls','rs','le','re','lw','rw','lh','rh'],
-  faults:[{ph:'bot',sev:2,j:EL,t:F=>(F.armL+F.armR)/2>32,k:()=>'curlElbow'},{ph:'all',sev:2,j:SH,t:F=>F._base&&Math.abs(F.torso3-F._base.torso3)>11,k:()=>'curlSwing'}],
+  faults:[{ph:'bot',sev:2,j:EL,t:F=>(F.armL+F.armR)/2>32,k:()=>'curlElbow'},{ph:'all',sev:2,j:SH,t:F=>F._base&&Math.abs(F.torso3-F._base.torso3)>11,k:()=>'curlSwing'},wristF(50)],
   rep:[slow(1.2)],partial:'curlFull',base:true},
  lateral:{view:'front',sig:F=>(F.armL+F.armR)/2,mode:'up',lo:40,hi:70,need:['ls','rs','le','re','lh','rh'],
-  faults:[{ph:'top',sev:2,j:EL,t:F=>Math.abs(F.armL-F.armR)>16?(F.armL<F.armR?'L':'R'):false,k:s=>s==='L'?'raiseUnevenL':'raiseUnevenR'},{ph:'top',sev:2,j:SH,t:F=>F._base&&F.neck<F._base.neck*0.8,k:()=>'shrug'}],
+  faults:[{ph:'top',sev:2,j:EL,t:F=>Math.abs(F.armL-F.armR)>16?(F.armL<F.armR?'L':'R'):false,k:s=>s==='L'?'raiseUnevenL':'raiseUnevenR'},{ph:'top',sev:2,j:SH,t:F=>F._base&&F.neck<F._base.neck*0.8,k:()=>'shrug'},wristFault],
   rep:[{rep:R=>R.max>108,k:'raiseHigh',sev:2},slow(1.2)],partial:'raiseHigher',base:true},
  rdl:{view:'side',sig:F=>F.hip2,mode:'down',lo:122,hi:160,need:['s','h','k','a'],nearSide:true,
   faults:[{ph:'bot',sev:2,j:KN,t:F=>F.knee2<138,k:()=>'rdlKnee'}],rep:[slow(1.4)],partial:'rdlDeeper'},
@@ -3530,13 +3731,13 @@ const A={
  calf:{view:'side',base:true,sig:F=>F._base?F.heelUp-F._base.heelUp:0,mode:'up',lo:0.06,hi:0.16,need:['k','a'],nearSide:true,faults:[],rep:[{rep:R=>R.topHold<0.4,k:'calfHold',sev:1}],partial:'calfHigher'},
  toe:{view:'side',base:true,sig:F=>F._base?F._base.heelUp-F.heelUp:0,mode:'up',lo:0.04,hi:0.13,need:['k','a'],nearSide:true,faults:[],rep:[slow(1.0,'slowAlt')],partial:'toeHigher'},
  sts:{view:'any',sig:F=>F.sv==='side'?F.knee2:F.kneeAvg,mode:'down',lo:108,hi:158,need:['lh','rh','lk','rk','la','ra'],base:true,ecc:true,br:['breathIn','breathUp'],
-  pre:[stanceF(0.5,2.1)],faults:[caveFault,backFault,shiftFault],rep:[slow(1.5)],partial:'sitDeeper',
+  pre:[stanceF(0.5,2.1)],faults:[caveFault,backFault,shiftFault,pelvisFault],rep:[slow(1.5)],partial:'sitDeeper',
   setup:['setStance','setBrace'],keys:[['兩腳同膊頭一樣闊',['stanceNarrow','stanceWide']],['膝頭對住腳尖',['caveL','caveR','caveB']],['背部打直',['roundBack']],['腳踭踩實',['heelsUp','shiftL','shiftR']]]},
  step:{view:'front',sig:F=>F._base?(F._base.hm.y-F.hm.y)/F.leg:0,mode:'up',lo:0.05,hi:0.14,need:['lh','rh','lk','rk','la','ra'],base:true,
-  faults:[{ph:'all',sev:3,j:KN,t:F=>Math.max(F.caveL,F.caveR)>0.25,k:()=>'stepCave'},leanFault],rep:[slow(1.4)],partial:null},
+  faults:[{ph:'all',sev:3,j:KN,t:F=>Math.max(F.caveL,F.caveR)>0.23,k:()=>'stepCave'},leanFault,pelvisFault],rep:[slow(1.4)],partial:null},
  sidelr:{view:'any',sig:F=>ang(F.p[I.lk],F.hm,F.p[I.rk]),mode:'up',lo:27,hi:42,need:['lh','rh','lk','rk'],faults:[],rep:[{rep:R=>R.max>72,k:'sideRaiseHigh',sev:1},slow(1.2)],partial:'sideRaiseHigher'},
  pullup:{view:'front',sig:F=>F.elbowAvg,mode:'down',lo:85,hi:150,need:['ls','rs','le','re','lw','rw'],faults:[],rep:[slow(1.2,'pullFull')],partial:'pullHigher'},
- floorpress:{view:'side',sig:F=>F.elbowAvg,mode:'up',lo:105,hi:140,need:['s','e','w'],nearSide:true,faults:[],rep:[slow(1.0,'slowAlt')],partial:'pressFull'},
+ floorpress:{view:'side',sig:F=>F.elbowAvg,mode:'up',lo:105,hi:140,need:['s','e','w'],nearSide:true,faults:[{ph:'all',sev:2,j:EL,hold:0.6,t:F=>F.elbowAvg<115&&F.flare>82,k:()=>'flareFloor'},wristFault],rep:[slow(1.0,'slowAlt')],partial:'pressFull'},
  /* alternating: count each side */
  march:{alt:true,view:'front',sig:F=>F.kneeLift,th:0.45,need:['lh','rh','lk','rk'],
   faults:[{ph:'all',sev:2,j:SH,t:F=>F.torsoV>14,k:()=>'standStraight'}],low:{th:0.3,k:'marchHigher'},minGap:0.35},
@@ -3554,19 +3755,19 @@ const A={
 const EXTRA={
  lunge:{ecc:true,br:['breathIn','breathUp'],setup:['setLunge','setBrace'],keys:[['前膝對住腳尖',['frontCave']],['上身企直',['leanL','leanR']],['盤骨擺平',['pelvisL','pelvisR']]]},
  sidelunge:{ecc:true,br:['breathIn','breathUp'],setup:['setTall','setBrace'],keys:[['彎嗰隻膝頭對腳尖',['bentCave']],['膊頭擺平',['shTiltL','shTiltR']]]},
- pushup:{ecc:true,br:['breathIn','breathPush'],setup:['setPlank','setBrace'],keys:[['由頭到腳一條直線',['sag','pike']],['胸口落到低',['pushDeeper','wallDeeper']]]},
- press:{br:['breathWork',null],setup:['setBrace','setShoulders'],keys:[['兩隻手一齊推',['pressUnevenL','pressUnevenR']],['收緊個肚，唔好向後仰',['leanBack']],['膊頭擺平',['shTiltL','shTiltR']]]},
+ pushup:{ecc:true,br:['breathIn','breathPush'],setup:['setPlank','setBrace'],keys:[['由頭到腳一條直線',['sag','pike']],['手踭收埋，唔好打成一字',['flare']],['胸口落到低',['pushDeeper','wallDeeper']]]},
+ press:{br:['breathWork',null],setup:['setBrace','setShoulders','setWrist'],keys:[['兩隻手一齊推',['pressUnevenL','pressUnevenR']],['收緊個肚，唔好向後仰',['leanBack']],['前臂企直，手腕擺直',['pressForearm','wristBendL','wristBendR']],['膊頭擺平',['shTiltL','shTiltR']]]},
  row:{br:['breathWork',null],setup:['setHinge','setBrace'],keys:[['上身定住',['rowBody']],['手踭拉過個身',['rowHigher']]]},
  yraise:{br:['breathWork',null],setup:['setHinge','setShoulders'],keys:[['上身定住',['rowBody']],['舉成 Y 字',['yHigher']]]},
  bridge:{br:['breathWork',null],setup:['setBridge'],keys:[['推高，夾實屁股',['bridgeHigher','bridgeHold']]]},
  slbridge:{br:['breathWork',null],setup:['setBridge'],keys:[['盤骨擺平',['pelvis']],['頂部停一停',['bridgeHold']]]},
- curl:{br:['breathWork',null],setup:['setElbows','setBrace'],keys:[['手踭貼住身',['curlElbow']],['唔好擺身',['curlSwing']]]},
- lateral:{br:['breathWork',null],setup:['setShoulders'],keys:[['兩隻手一樣高',['raiseUnevenL','raiseUnevenR']],['膊頭放鬆唔聳',['shrug']],['舉到膊頭高就夠',['raiseHigh']]]},
+ curl:{br:['breathWork',null],setup:['setElbows','setBrace'],keys:[['手踭貼住身',['curlElbow']],['唔好擺身',['curlSwing']],['手腕擺直',['wristBendL','wristBendR']]]},
+ lateral:{br:['breathWork',null],setup:['setShoulders'],keys:[['兩隻手一樣高',['raiseUnevenL','raiseUnevenR']],['膊頭放鬆唔聳',['shrug']],['舉到膊頭高就夠',['raiseHigh']],['手腕擺直',['wristBendL','wristBendR']]]},
  rdl:{ecc:true,br:['breathIn','breathUp'],setup:['setHinge','setBrace'],keys:[['膝頭微屈，屁股向後',['rdlKnee']],['背部打直',['roundBack']]]},
  slrdl:{ecc:true,br:['breathIn','breathUp'],setup:['setHinge','setBrace'],keys:[['盤骨保持平',['rdlHips']]]},
  pullup:{br:['breathWork',null],setup:['setBrace']},
- floorpress:{br:['breathWork',null],setup:['setShoulders']},
- step:{setup:['setTall','setBrace'],keys:[['踩上去嗰隻膝頭對腳尖',['stepCave']],['上身企直',['leanL','leanR']]]},
+ floorpress:{br:['breathWork',null],setup:['setShoulders','setWrist'],keys:[['手踭唔好打成一字',['flareFloor']],['手腕擺直',['wristBendL','wristBendR']]]},
+ step:{setup:['setTall','setBrace'],keys:[['踩上去嗰隻膝頭對腳尖',['stepCave']],['上身企直',['leanL','leanR']],['盤骨擺平',['pelvisL','pelvisR']]]},
  march:{setup:['setTall'],keys:[['企直',['standStraight']],['膝頭抬高',['marchHigher']]]},
  slstand:{setup:['setTall','setBrace'],keys:[['企穩，唔好側',['swayL','swayR']],['盤骨擺平',['pelvisL','pelvisR']]]},
  sideplank:{setup:['setBrace'],keys:[['成條身打直',['plankHips','plankDrop']]]}
@@ -3670,7 +3871,7 @@ Coach.prototype.frame=function(F,t){
    if(r){rec.hit++;rec.sides[r]=(rec.sides[r]||0)+1;if(fl.j)bad.push(...fl.j);
     const fk=typeof fl.k==='function'?fl.k(r):fl.k;if(R.run[key]==null||R.run[key].k!==fk)R.run[key]={k:fk,t0:t};
     const since=t-(this.lastSaid[fk]||-99),cool=(this.tally[fk]||0)>=4?9:4.5;
-    if(!R.live[fk]&&t-R.run[key].t0>=0.35&&rec.n>=3&&since>cool&&t-this.lastComment>2){R.live[fk]=1;this.tally[fk]=(this.tally[fk]||0)+1;this.say(ev,fk,t,fl.sev>=3?3:2);this.flagged=true;}}
+    if(!R.live[fk]&&t-R.run[key].t0>=(fl.hold||0.35)&&rec.n>=3&&since>cool&&t-this.lastComment>2){R.live[fk]=1;this.tally[fk]=(this.tally[fk]||0)+1;this.say(ev,fk,t,fl.sev>=3?3:2);this.flagged=true;}}
    else delete R.run[key];
   }
   this.badJ=bad;
@@ -3830,7 +4031,7 @@ const FLOOR=new Set(['l3','h_slbridge','c3','c5','b5','m_deadbug','h_sidelr','h_
 const now=()=>performance.now();
 const DBG=(()=>{try{return localStorage.getItem('if33_dbg')==='1';}catch(e){return false;}})();
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const APP_VER='v33-7';window.IRONFORM_VER=APP_VER;
+const APP_VER='v34-1';window.IRONFORM_VER=APP_VER;
 
 /* ───────── voice ───────── */
 const VO={map:{},on:false,el:null,q:[],busy:false,cur:null,unl:false,capT:0};
@@ -3852,7 +4053,7 @@ function useClips(){return VO.on&&localStorage.getItem('ironform_voice_mode')!==
 /* kind: 'count' (short, may cut a comment), 'say' (comment, dropped if stale), 'line' (normal) */
 function say(text,o){
  o=o||{};if(!text)return;
- const f=VO.map[text];
+ const f=VO.map[text]||VO.map[String(text).trim()];
  if(useClips()&&f){
   const it={f,kind:o.kind||'line',exp:now()+(o.maxAge||(o.kind==='say'?3500:6000))};
   if(o.now){VO.q=[];vPlay(it);return;}
@@ -4566,7 +4767,18 @@ startWorkout=function(day){
 /* version number on the home screen, so everyone can see which build they run */
 function homeVer(){const f=document.querySelector('.home-footer');if(!f||$('ifVer'))return;const sp=document.createElement('span');sp.id='ifVer';sp.className='if-ver';sp.textContent='版本 '+APP_VER;f.appendChild(sp);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',homeVer);else homeVer();
-window.T33={open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose,bodyCheck,VO,diag,ver:APP_VER};
+/* v34: every line the trainer can say, for making the recorded voice */
+function allLines(){
+ const S=new Set(),add=t=>{t=t==null?'':String(t).trim();if(t)S.add(t);};
+ const exs=[],seen={};try{Object.keys(WORKOUTS).forEach(d=>(WORKOUTS[d]||[]).forEach(e=>{if(e&&!seen[e.id]){seen[e.id]=1;exs.push(e);}}));}catch(e){}
+ const days=[];try{Object.keys(DAY_META).forEach(k=>{if(DAY_META[k].zh)days.push(DAY_META[k].zh);});}catch(e){}
+ LN.cues(exs.map(e=>({name:exName(e)})),days).forEach(add);
+ for(let n=1;n<=60;n++)add(TX.count(n));
+ exs.forEach(e=>{add(e.voiceTip);add(e.voiceGood);try{add(DM32.demoSpeakText(e));}catch(x){}});
+ try{(window.voiceCueList?voiceCueList():[]).forEach(add);}catch(e){}
+ return[...S];
+}
+window.T33={allLines,open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose,bodyCheck,VO,diag,ver:APP_VER};
 })();
 
 /* ═══ v33: share the family setup link (built on this phone from its own sync settings) ═══ */
@@ -4586,6 +4798,51 @@ window.T33={open,close,showPlan,openDemo,startSet,say,TK,TR,T,mapper,draw,onPose
 
 
 startupFamily();
+</script>
+<script id="v34nav">
+
+/* ═══ v34: every sheet gets a big "‹ 返回"; phone back button / Esc / tapping outside also close it ═══ */
+(function(){
+'use strict';
+const SHEETS=['confirmModal','calChoiceModal','demoModal','calModal','profModal','profEditModal','progModal','famModal','moreModal','vh32','dm31Moves'];
+const stack=[];
+function isOpen(el){return !!el&&el.classList.contains('open');}
+function closeSheet(id){
+ const el=document.getElementById(id);if(!isOpen(el))return false;
+ const pick=sel=>el.querySelector(sel);
+ const b=id==='confirmModal'?pick('#cmCancel'):id==='calChoiceModal'?pick('#calOptCancel'):id==='vh32'?pick('.vh32-b button'):
+  (pick('.v34-back')||pick('.cal-close')||pick('.demo-close'));
+ if(b){b.click();}else el.classList.remove('open');
+ return true;
+}
+window.v34CloseSheet=closeSheet;
+function topOpen(){for(let i=stack.length-1;i>=0;i--){if(isOpen(document.getElementById(stack[i])))return stack[i];}
+ for(let i=SHEETS.length-1;i>=0;i--)if(isOpen(document.getElementById(SHEETS[i])))return SHEETS[i];return null;}
+/* swap the small ✕ in each sheet header for a clear back button */
+function addBack(root){
+ (root||document).querySelectorAll('.fam-hdr .cal-close,.cal-modal-hdr .cal-close,.demo-head .demo-close').forEach(x=>{
+  if(x.dataset.v34)return;x.dataset.v34='1';
+  const b=document.createElement('button');b.type='button';b.className='v34-back';b.setAttribute('aria-label','返回');b.innerHTML='<b>‹</b>返回';
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();x.click();});
+  x.parentNode.insertBefore(b,x.parentNode.firstChild);x.classList.add('v34-hide');
+ });
+}
+/* history: one extra entry while any sheet is open, so the phone's back gesture closes the sheet instead of leaving the app */
+function ensureEntry(){try{if(!(history.state&&history.state.v34))history.pushState({v34:1},'');}catch(e){}}
+window.addEventListener('popstate',()=>{const id=topOpen();if(id){closeSheet(id);if(topOpen())ensureEntry();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const id=topOpen();if(id){e.preventDefault();closeSheet(id);}}});
+function watch(el){
+ if(!el||el.dataset.v34w)return;el.dataset.v34w='1';
+ new MutationObserver(()=>{const id=el.id,i=stack.indexOf(id);
+  if(isOpen(el)){if(i<0){stack.push(id);ensureEntry();}}else if(i>=0)stack.splice(i,1);}).observe(el,{attributes:true,attributeFilter:['class']});
+ /* tap on the dimmed area around a sheet closes it (not on the yes/no question, which must be answered) */
+ if(el.id!=='confirmModal')el.addEventListener('click',e=>{if(e.target===el)closeSheet(el.id);});
+}
+function scan(){addBack();SHEETS.forEach(id=>watch(document.getElementById(id)));}
+new MutationObserver(muts=>{for(const m of muts)for(const n of m.addedNodes)if(n.nodeType===1&&(SHEETS.includes(n.id)||n.querySelector&&n.querySelector('.cal-close,.demo-close'))){scan();return;}}).observe(document.body,{childList:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+})();
+
 </script>
 </body>
 </html>
