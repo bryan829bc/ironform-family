@@ -81,7 +81,7 @@ dialog button.primary { background: #c8202a; color: #fff; border-color: #c8202a;
 </head>
 <body>
 <div id="topBar" class="bar"><div id="topTurn"></div></div>
-<div id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+<div id="stage"><svg id="board" role="application" aria-label="波子棋 board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
 <div id="bottomBar" class="bar">
   <div class="left"><div id="turnName"></div><div id="placesBar"></div></div>
   <div class="btns">
@@ -391,7 +391,7 @@ if (typeof module !== 'undefined') module.exports = CC;
     gFx = el('g', {}, gRot);
     // big invisible touch targets on top
     const hit = el('g', { id: 'hit' }, gRot);
-    CC.cells.forEach((c, i) => { const [x, y] = pos(i); el('circle', { cx: x, cy: y, r: 0.5, fill: 'transparent', 'data-i': i }, hit); });
+    CC.cells.forEach((c, i) => { const [x, y] = pos(i); el('circle', { cx: x, cy: y, r: 0.5, fill: 'transparent', 'data-i': i, role: 'button', 'aria-label': 'hole ' + i }, hit); });
     hit.addEventListener('pointerdown', onTap);
   }
   function shade(hex, f) {
@@ -430,6 +430,8 @@ if (typeof module !== 'undefined') module.exports = CC;
         el('circle', { cx: tx, cy: ty, r: 0.3, fill: color(st.turn).hex, 'fill-opacity': 0.55, stroke: '#111', 'stroke-width': 0.05, class: 'dest' + (path.length > 2 ? ' jump' : '') }, gFx);
       }
     }
+    svg.querySelectorAll('#hit circle').forEach(h => { const i = +h.dataset.i, p = st.board[i];
+      h.setAttribute('aria-label', `hole ${i} ` + (p >= 0 ? color(p).en : 'empty') + (moves.has(i) ? ' target' : '') + (i === selected ? ' selected' : '')); });
     renderBars();
   }
   const soft = hex => shade(hex, 0.62);
