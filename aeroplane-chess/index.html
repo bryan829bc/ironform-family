@@ -26,7 +26,9 @@ body { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-rig
 .panel { display: flex; align-items: center; gap: 12px; padding: 8px 14px; flex: none; }
 #panelB { transform: rotate(180deg); }
 .panel .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.turn { font-size: 21px; font-weight: 600; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turn { font-size: 21px; font-weight: 600; display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.turn .who { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.turn .phase { font-size: 16px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .msg { font-size: 15px; color: var(--muted); min-height: 20px; line-height: 1.25; }
 .en { color: var(--muted); font-size: .8em; font-weight: 400; }
 .sw { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 2px solid #fff; flex: none; }
@@ -59,7 +61,7 @@ button:disabled { opacity: .4; }
   #app { flex-direction: row; }
   .panel { flex-direction: column; justify-content: center; width: 200px; padding: 14px 10px; text-align: center; }
   .panel .info { flex: none; align-items: center; width: 100%; }
-  .turn { white-space: normal; justify-content: center; text-align: center; }
+  .turn { flex-direction: column; align-items: center; }
   .places { justify-content: center; }
   .tools { flex-direction: column; width: 100%; }
   .dice { width: 92px; height: 92px; }
@@ -70,7 +72,7 @@ button:disabled { opacity: .4; }
 #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 #toast small { display: block; font-size: 15px; font-weight: 400; color: #ddd; }
 #toast.flip { transform: translate(-50%, -50%) rotate(180deg); }
-dialog { border: none; border-radius: 22px; padding: 20px 22px; max-width: min(640px, 94vw); max-height: 92dvh; overflow: auto; background: #fbf7ee; color: #1b2a36; }
+dialog { overflow-x: hidden; border: none; border-radius: 22px; padding: 20px 22px; max-width: min(640px, 94vw); max-height: 92dvh; overflow: auto; background: #fbf7ee; color: #1b2a36; }
 dialog::backdrop { background: #0009; }
 dialog h2 { margin: 0 0 8px; font-size: 26px; } dialog h2 small { font-size: 15px; color: #66788a; font-weight: 400; }
 dialog h3 { margin: 16px 0 8px; font-size: 18px; }
@@ -79,7 +81,7 @@ dialog button { background: #e6edf3; color: #1b2a36; border-color: #c7d4df; }
 dialog button small { color: #5b6d7d; }
 dialog button.primary { background: #c8202a; color: #fff; border-color: #c8202a; font-weight: 600; } dialog button.primary small { color: #ffe1e1; }
 .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
-.players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pl { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; border: 2px solid #d5dde4; background: #fff; }
 .pl.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
 .pl input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--c); flex: none; }
@@ -97,12 +99,12 @@ dialog button.primary { background: #c8202a; color: #fff; border-color: #c8202a;
 <body>
 <div id="app">
   <div class="panel" id="panelB">
-    <div class="dice" id="diceB"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="dice f6" id="diceB"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="info"><div class="turn" id="turnB"></div><div class="msg" id="msgB"></div></div>
   </div>
   <div id="stage"><svg id="board" role="application" aria-label="飛行棋 board" xmlns="http://www.w3.org/2000/svg" viewBox="-0.25 -0.25 15.5 15.5" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="panel" id="panelA">
-    <div class="dice" id="diceA"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="dice f6" id="diceA"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="info"><div class="turn" id="turnA"></div><div class="msg" id="msgA"></div><div class="places" id="places"></div></div>
     <div class="tools">
       <button id="undo">↶ 復原<small>Undo</small></button>
@@ -467,7 +469,7 @@ if (typeof module !== 'undefined') module.exports = AC;
 
   // ---------- planes ----------
   function planeShape(parent, k, x, y, ang, count, movableI) {
-    var g = el('g', { transform: 'translate(' + x + ',' + y + ')', 'class': 'plane' }, parent);
+    var g = el('g', { transform: 'translate(' + x + ',' + y + ')', 'class': 'plane', 'data-col': k, 'data-n': count }, parent);
     if (movableI != null) {
       el('circle', { r: 0.5, fill: 'none', stroke: '#fff', 'stroke-width': 0.09, 'class': 'mov' }, g);
       el('circle', { r: 0.5, fill: 'none', stroke: DARK[k], 'stroke-width': 0.03, 'stroke-dasharray': '0.1 0.08' }, g);
@@ -506,6 +508,13 @@ if (typeof module !== 'undefined') module.exports = AC;
       });
       if (fin) { var fp = finishPt(k); planeShape(layPlanes, k, fp[0], fp[1], 0, fin, null); }
     });
+    // every colour must show exactly 4 planes (3 while one is flying)
+    st.order.forEach(function (k) {
+      var n = 0; layPlanes.querySelectorAll('[data-col="' + k + '"]').forEach(function (g) { n += +g.getAttribute('data-n'); });
+      var want = hide && hide[0] === k ? 3 : 4;
+      if (n !== want) { console.error('plane count', k, n); toast('飛機數目唔啱，請撳復原', 'Plane count wrong, please tap Undo'); }
+    });
+    window.__planeCounts = st.order.map(function (k) { var n = 0; layPlanes.querySelectorAll('[data-col="' + k + '"]').forEach(function (g) { n += +g.getAttribute('data-n'); }); return n; });
     renderPanels();
   }
 
@@ -513,9 +522,9 @@ if (typeof module !== 'undefined') module.exports = AC;
   function setDice(v) { ['diceA', 'diceB'].forEach(function (id) { var d = $(id); d.className = d.className.replace(/\bf\d\b/g, '').trim() + ' f' + v; }); }
   function renderPanels() {
     var over = st.phase === 'over', k = over ? null : AC.current(st);
-    var who = k == null ? '🏁 完場 <span class="en">Game over</span>' :
-      '<span class="sw" style="--c:' + COL[k] + '"></span>' + esc(st.names[k] || ZH[k] + '色') + ' <span class="en">' + (st.names[k] ? '' : EN[k]) + '</span>' +
-      (st.phase === 'roll' ? ' · 擲骰 <span class="en">Roll</span>' : ' · 揀飛機 <span class="en">Pick a plane</span>');
+    var who = k == null ? '<span class="who">🏁 完場 <span class="en">Game over</span></span>' :
+      '<span class="who"><span class="sw" style="--c:' + COL[k] + '"></span>' + esc(st.names[k] || ZH[k] + '色') + ' <span class="en">' + (st.names[k] ? '' : EN[k]) + '</span></span>' +
+      (st.phase === 'roll' ? '<span class="phase">擲骰 · Roll</span>' : '<span class="phase">揀飛機 · Pick a plane</span>');
     $('turnA').innerHTML = who; $('turnB').innerHTML = who;
     ['diceA', 'diceB'].forEach(function (id) {
       var d = $(id); d.style.setProperty('--c', k == null ? '#999' : COL[k]);
@@ -534,6 +543,8 @@ if (typeof module !== 'undefined') module.exports = AC;
     if (st.phase === 'move') return '擲到 ' + st.roll + ' 點，撳一架閃緊嘅飛機 <span class="en">Rolled ' + st.roll + '. Tap a flashing plane.</span>';
     return lastMsg;
   }
+  function who(k) { return esc(st.names[k] || ZH[k] + '色'); }
+  function whoEn(k) { return esc(st.names[k] || EN[k]); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var toastT;
   function toast(zh, en) {
@@ -619,7 +630,10 @@ if (typeof module !== 'undefined') module.exports = AC;
   try { fetch('voice/manifest.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { clips = j; }).catch(function () {}); } catch (e) {}
 
   // ---------- game flow ----------
+  var forced = [];
+  (function () { var m = /rolls=([1-6,]+)/.exec(location.hash); if (m) forced = m[1].split(',').filter(Boolean).map(Number); })();
   function randomDie() {
+    if (forced.length) return forced.shift();
     if (window.__nextRoll) { var v = window.__nextRoll; window.__nextRoll = 0; return v; }
     var a = new Uint32Array(1);
     do { crypto.getRandomValues(a); } while (a[0] >= 4294967292); // 4294967292 = 6 * 715827882
@@ -652,12 +666,12 @@ if (typeof module !== 'undefined') module.exports = AC;
       if (ev.type === 'pass') {
         var takeKey = st.rules.evenTakeoff ? 'needTakeoff' : 'need6';
         var allHome = st.planes[k].every(function (p) { return p === AC.HANGAR || p === AC.FINISH; });
-        lastMsg = '擲到 ' + value + ' 點，' + (allHome ? (st.rules.evenTakeoff ? '要雙數先起飛' : '要 6 點先起飛') : '冇飛機可以行') +
-          ' <span class="en">Rolled ' + value + '. ' + (allHome ? (st.rules.evenTakeoff ? 'Even roll needed to take off.' : 'A 6 is needed to take off.') : 'No plane can move.') + '</span>';
+        lastMsg = who(k) + '擲到 ' + value + ' 點，' + (allHome ? (st.rules.evenTakeoff ? '要雙數先起飛' : '要 6 點先起飛') : '冇飛機可以行') +
+          ' <span class="en">' + whoEn(k) + ' rolled ' + value + '. ' + (allHome ? (st.rules.evenTakeoff ? 'Even roll needed to take off.' : 'A 6 is needed to take off.') : 'No plane can move.') + '</span>';
         keys.push(allHome ? takeKey : 'pass');
-        toast('擲到 ' + value + ' 點', allHome ? (st.rules.evenTakeoff ? '要雙數先起飛 · Even roll to take off' : '要 6 點先起飛 · Need a 6') : '冇得行 · No move');
+        toast((st.names[k] || ZH[k] + '色') + ' 擲到 ' + value + ' 點', allHome ? (st.rules.evenTakeoff ? '要雙數先起飛 · Even roll to take off' : '要 6 點先起飛 · Need a 6') : '冇得行 · No move');
       } else if (ev.type === 'penalty') {
-        lastMsg = '三次 6 點！' + (ev.planes.length ? '罰返機場' : '冇飛機要罰') + ' <span class="en">Three 6s! ' + (ev.planes.length ? 'Back to the hangar.' : 'Nothing to send back.') + '</span>';
+        lastMsg = who(k) + '三次 6 點！' + (ev.planes.length ? '罰返機場' : '冇飛機要罰') + ' <span class="en">Three 6s! ' + (ev.planes.length ? 'Back to the hangar.' : 'Nothing to send back.') + '</span>';
         keys.push('penalty'); toast('三次 6 點！', 'Three sixes! Back to the hangar'); tone(180, 0.4, 'sawtooth', 0.05);
       }
       if (st.phase === 'roll' && AC.current(st) === k) keys.push('again'); else if (st.phase !== 'over') keys.push('turn' + AC.current(st));
@@ -723,7 +737,7 @@ if (typeof module !== 'undefined') module.exports = AC;
         st.places.slice(before).forEach(function (c, j) {
           if (j === 0 || st.phase !== 'over') { keys.push('fin' + c); keys.push('place' + (before + j + 1)); }
         });
-        toast(esc(st.names[k] || ZH[k] + '色') + ' 第 ' + (before + 1) + ' 名！', (st.names[k] || EN[k]) + ' finishes #' + (before + 1));
+        toast((st.names[k] || ZH[k] + '色') + ' 第 ' + (before + 1) + ' 名！', (st.names[k] || EN[k]) + ' finishes #' + (before + 1));
       }
       if (st.phase === 'over') keys.push('gameover');
       else if (AC.current(st) === k && st.phase === 'roll') { keys.push('again'); lastMsg = '擲到 6，再擲多次 <span class="en">A 6, roll again</span>'; }
