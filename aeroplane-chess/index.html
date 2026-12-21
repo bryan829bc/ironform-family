@@ -376,6 +376,33 @@ if (typeof module !== 'undefined') module.exports = AC;
 
 </script>
 <script>
+// 飛行棋 voice lines: key -> [Cantonese, English]. Also read by the voice-clip script builder.
+var AC_LINES = (function () {
+  var ZH = ['黃', '藍', '綠', '紅'], EN = ['Yellow', 'Blue', 'Green', 'Red'];
+  var LINES = {
+    roll1: ['一點', 'One'], roll2: ['兩點', 'Two'], roll3: ['三點', 'Three'], roll4: ['四點', 'Four'], roll5: ['五點', 'Five'], roll6: ['六點', 'Six'],
+    takeoff: ['起飛！', 'Take off!'], again: ['擲到六，再擲多次', 'A six, roll again'],
+    jump: ['同色跳格，跳多四格', 'Your colour, jump four'], fly: ['飛越捷徑！', 'Shortcut flight!'],
+    knock: ['撞到敵機，返機場！', 'Knocked back to the hangar!'], flyknock: ['飛過虛線，擊落敵機！', 'Shot down under the dashed line!'],
+    bounce: ['撞正疊機，自己彈返機場', 'Hit a stack, bounced back home'],
+    penalty: ['連續三次六點，返機場', 'Three sixes in a row, back to the hangar'],
+    pass: ['冇飛機可以行', 'No plane can move'], needTakeoff: ['擲雙數先可以起飛', 'Roll an even number to take off'], need6: ['擲六先可以起飛', 'Roll a six to take off'],
+    home: ['一架飛機到咗終點', 'A plane is home'], overshoot: ['多咗，反彈返轉頭', 'Too far, bounce back'],
+    gameover: ['遊戲完結', 'Game over'], pick: ['撳一架閃緊嘅飛機', 'Tap a flashing plane'],
+    intro: ['飛行棋玩法。輪流擲骰。擲到雙數，可以將一架飛機由機場推去起飛點；擲到六點仲可以再擲多次，但連續三次六點就要罰返機場。踩中自己顏色嘅格，可以向前跳四格。踩中自己顏色嘅虛線格，就飛過對面，再跳四格。停喺敵機嗰格，就將佢撞返機場。同色飛機可以疊埋，單機撞敵方疊機，會自己彈返機場。最後要擲啱點數先入到終點，多咗就反彈。四架飛機最快全部返到終點就贏。',
+      'How to play aeroplane chess. Take turns to roll the dice. An even roll moves a plane from the hangar to the take-off square. A six rolls again, but three sixes in a row sends a plane back to the hangar. Land on your own colour and jump four squares. Land on your dashed shortcut and fly across, then jump four. Land on an opponent and send it back to its hangar. Your own planes can stack. A single plane that hits an opponent stack bounces back home. You need the exact roll to finish; extra steps bounce back. First to bring all four planes home wins.']
+  };
+  for (var c = 0; c < 4; c++) {
+    LINES['turn' + c] = ['輪到' + ZH[c] + '色', EN[c] + "'s turn"];
+    LINES['fin' + c] = [ZH[c] + '色四架飛機全部到終點！', 'All ' + EN[c] + ' planes are home!'];
+  }
+  ['第一名', '第二名', '第三名', '第四名'].forEach(function (z, n) { LINES['place' + (n + 1)] = [z, ['First place', 'Second place', 'Third place', 'Fourth place'][n]]; });
+  return LINES;
+})();
+if (typeof module !== 'undefined') module.exports = AC_LINES;
+
+</script>
+<script>
 // 飛行棋 screen: board drawing, dice, taps, animation, voice guide, saving.
 (function () {
   'use strict';
@@ -569,24 +596,7 @@ if (typeof module !== 'undefined') module.exports = AC;
   }
 
   // ---------- voice guide (Cantonese / English) ----------
-  var LINES = {
-    roll1: ['一點', 'One'], roll2: ['兩點', 'Two'], roll3: ['三點', 'Three'], roll4: ['四點', 'Four'], roll5: ['五點', 'Five'], roll6: ['六點', 'Six'],
-    takeoff: ['起飛！', 'Take off!'], again: ['擲到六，再擲多次', 'A six, roll again'],
-    jump: ['同色跳格，跳多四格', 'Your colour, jump four'], fly: ['飛越捷徑！', 'Shortcut flight!'],
-    knock: ['撞到敵機，返機場！', 'Knocked back to the hangar!'], flyknock: ['飛過虛線，擊落敵機！', 'Shot down under the dashed line!'],
-    bounce: ['撞正疊機，自己彈返機場', 'Hit a stack, bounced back home'],
-    penalty: ['連續三次六點，返機場', 'Three sixes in a row, back to the hangar'],
-    pass: ['冇飛機可以行', 'No plane can move'], needTakeoff: ['擲雙數先可以起飛', 'Roll an even number to take off'], need6: ['擲六先可以起飛', 'Roll a six to take off'],
-    home: ['一架飛機到咗終點', 'A plane is home'], overshoot: ['多咗，反彈返轉頭', 'Too far, bounce back'],
-    gameover: ['遊戲完結', 'Game over'], pick: ['撳一架閃緊嘅飛機', 'Tap a flashing plane'],
-    intro: ['飛行棋玩法。輪流擲骰。擲到雙數，可以將一架飛機由機場推去起飛點；擲到六點仲可以再擲多次，但連續三次六點就要罰返機場。踩中自己顏色嘅格，可以向前跳四格。踩中自己顏色嘅虛線格，就飛過對面，再跳四格。停喺敵機嗰格，就將佢撞返機場。同色飛機可以疊埋，單機撞敵方疊機，會自己彈返機場。最後要擲啱點數先入到終點，多咗就反彈。四架飛機最快全部返到終點就贏。',
-      'How to play aeroplane chess. Take turns to roll the dice. An even roll moves a plane from the hangar to the take-off square. A six rolls again, but three sixes in a row sends a plane back to the hangar. Land on your own colour and jump four squares. Land on your dashed shortcut and fly across, then jump four. Land on an opponent and send it back to its hangar. Your own planes can stack. A single plane that hits an opponent stack bounces back home. You need the exact roll to finish; extra steps bounce back. First to bring all four planes home wins.']
-  };
-  for (var c = 0; c < 4; c++) {
-    LINES['turn' + c] = ['輪到' + ZH[c] + '色', EN[c] + "'s turn"];
-    LINES['fin' + c] = [ZH[c] + '色四架飛機全部到終點！', 'All ' + EN[c] + ' planes are home!'];
-  }
-  ['第一名', '第二名', '第三名', '第四名'].forEach(function (z, n) { LINES['place' + (n + 1)] = [z, ['First place', 'Second place', 'Third place', 'Fourth place'][n]]; });
+  var LINES = AC_LINES;
   var clips = null; // optional recorded clips: voice/manifest.json {"yue":{"key":"file.mp3"},"en":{...}}
   var clipAudio = null, clipQueue = [];
   function voiceLangs() { if (prefs.mute || prefs.lang === 'off') return []; return prefs.lang === 'both' ? ['yue', 'en'] : [prefs.lang === 'en' ? 'en' : 'yue']; }
