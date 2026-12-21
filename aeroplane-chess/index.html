@@ -21,7 +21,10 @@ html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at cen
 body { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #app { display: flex; flex-direction: column; height: 100%; }
 #stage { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 4px; }
-#board { width: 100%; height: 100%; touch-action: none; transition: transform .6s ease; }
+#board { width: 100%; height: 100%; touch-action: none; }
+#board.a1 { animation: toFlip .7s ease; } #board.a2 { animation: toUnflip .7s ease; }
+@keyframes toFlip { from { transform: rotate(0); } 50% { transform: rotate(90deg) scale(.7); } to { transform: rotate(180deg); } }
+@keyframes toUnflip { from { transform: rotate(180deg); } 50% { transform: rotate(270deg) scale(.7); } to { transform: rotate(360deg); } }
 #board.flipped { transform: rotate(180deg); }
 .panel { display: flex; align-items: center; gap: 12px; padding: 8px 14px; flex: none; }
 #panelB { transform: rotate(180deg); }
@@ -35,7 +38,7 @@ body { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-rig
 .places { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .places span { display: inline-flex; align-items: center; gap: 4px; }
 .places .sw { width: 14px; height: 14px; border-width: 1px; }
-.dice { width: 78px; height: 78px; flex: none; border-radius: 16px; background: #fffdf7; border: 4px solid var(--c, #fff); padding: 9px;
+.dice { width: 78px; height: 78px; flex: none; margin-bottom: 18px; border-radius: 16px; background: #fffdf7; border: 4px solid var(--c, #fff); padding: 9px;
   display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); box-shadow: 0 4px 10px #0007; cursor: pointer; position: relative; }
 .dice i { width: 13px; height: 13px; border-radius: 50%; background: #222; place-self: center; visibility: hidden; }
 .dice.f1 i:nth-child(5), .dice.f2 i:nth-child(1), .dice.f2 i:nth-child(9), .dice.f3 i:nth-child(1), .dice.f3 i:nth-child(5), .dice.f3 i:nth-child(9),
@@ -849,7 +852,13 @@ if (typeof module !== 'undefined') module.exports = AC;
   svg.addEventListener('pointerdown', onBoardTap);
   $('diceA').addEventListener('click', rollDice); $('diceB').addEventListener('click', rollDice);
   $('undo').addEventListener('click', undo);
-  $('flip').addEventListener('click', function () { flipped = !flipped; svg.classList.toggle('flipped', flipped); saveGame(); });
+  $('flip').addEventListener('click', function () {
+    flipped = !flipped;
+    svg.classList.remove('a1', 'a2'); void svg.getBoundingClientRect();
+    svg.classList.toggle('flipped', flipped); svg.classList.add(flipped ? 'a1' : 'a2');
+    saveGame();
+  });
+  svg.addEventListener('animationend', function () { svg.classList.remove('a1', 'a2'); });
   $('mute').addEventListener('click', function () {
     unlockAudio();
     if (prefs.lang === 'off') { prefs.lang = 'yue'; prefs.mute = false; } else prefs.mute = !prefs.mute;
@@ -874,6 +883,7 @@ if (typeof module !== 'undefined') module.exports = AC;
   $('setup').addEventListener('cancel', function (e) { if (!st) e.preventDefault(); });
 
   var saved = null;
+  if (/demo=finish/.test(location.hash)) { var d = AC.newGame([3, 1], null, {}); d.planes[3] = [57, 57, 57, 56]; d.planes[1] = [57, 57, 30, -1]; localStorage.setItem(SAVE, JSON.stringify({ st: d, hist: [] })); forced = [1]; }
   try { saved = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) {}
   if (saved && saved.st && saved.st.v === 1 && Array.isArray(saved.st.order) && !AC.check(saved.st).length) {
     st = saved.st; hist = Array.isArray(saved.hist) ? saved.hist.filter(function (h) { return h && h.v === 1 && !AC.check(h).length; }) : [];
