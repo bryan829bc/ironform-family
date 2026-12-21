@@ -3,9 +3,10 @@
 const CACHE = 'ironform-v34-2';
 const MPCACHE = 'ironform-mp-1400';
 const VOICECACHE = 'ironform-voice-1'; // recorded voice clips: names never change, so they are kept across app versions
+// Cleanup below touches only caches named ironform-*, so other apps on bryan829bc.github.io keep their offline copies.
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MPCACHE && k !== VOICECACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ironform-') && k !== CACHE && k !== MPCACHE && k !== VOICECACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || /(^|\.)google(usercontent)?\.com$/.test(url.hostname)) return;
