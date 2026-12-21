@@ -32,7 +32,7 @@ body:not(.faceoff) #topBar { visibility: hidden; min-height: 10px; padding: 0; }
 .marble.mine { animation: none; }
 .selring { animation: pulse 1s ease-in-out infinite; }
 .dest { animation: pulse 1.1s ease-in-out infinite; }
-.dest.jump { stroke-dasharray: 0.12 0.08; }
+.dest.jump { stroke-dasharray: 0.14 0.07; }
 @keyframes pulse { 50% { opacity: .45; } }
 #bottomBar { justify-content: space-between; flex-wrap: wrap; row-gap: 6px; }
 #bottomBar .left { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
@@ -57,6 +57,7 @@ dialog h2 small { font-size: 15px; color: #7a6a58; font-weight: 400; }
 dialog h3 { margin: 16px 0 8px; font-size: 17px; }
 dialog button { background: #efe6d4; color: #2b2118; border-color: #d8ccb6; }
 dialog button.primary { background: #c8202a; color: #fff; border-color: #c8202a; }
+dialog button small { color: #7a6a58; } dialog button.primary small { color: #ffe1e1; }
 #counts { display: flex; gap: 8px; }
 #counts button { flex: 1; font-size: 22px; font-weight: 600; }
 #counts button.on { background: #2b2118; color: #fff; border-color: #2b2118; }
@@ -427,7 +428,7 @@ if (typeof module !== 'undefined') module.exports = CC;
       el('circle', { cx: x, cy: y, r: 0.5, fill: 'none', stroke: '#111', 'stroke-width': 0.07, class: 'selring' }, gFx);
       for (const [to, path] of moves) {
         const [tx, ty] = pos(to);
-        el('circle', { cx: tx, cy: ty, r: 0.3, fill: color(st.turn).hex, 'fill-opacity': 0.55, stroke: '#111', 'stroke-width': 0.05, class: 'dest' + (path.length > 2 ? ' jump' : '') }, gFx);
+        el('circle', { cx: tx, cy: ty, r: 0.33, fill: color(st.turn).hex, 'fill-opacity': 0.7, stroke: '#fff', 'stroke-width': 0.09, class: 'dest' + (path.length > 2 ? ' jump' : '') }, gFx);
       }
     }
     svg.querySelectorAll('#hit circle').forEach(h => { const i = +h.dataset.i, p = st.board[i];
@@ -451,15 +452,20 @@ if (typeof module !== 'undefined') module.exports = CC;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   let rotAnim = 0;
+  // keep the shine on every marble at the top-left however the board is turned
+  function applyRot(a) {
+    gRot.setAttribute('transform', `rotate(${a})`);
+    svg.querySelectorAll('defs radialGradient[id^="m-"]').forEach(g => g.setAttribute('gradientTransform', `rotate(${-a} .5 .5)`));
+  }
   function setRotation(deg, animate = true) {
     const from = rot; rot = deg;
     cancelAnimationFrame(rotAnim);
-    if (!animate || from === deg) { gRot.setAttribute('transform', `rotate(${deg})`); return; }
+    if (!animate || from === deg) { applyRot(deg); return; }
     let t0 = null;
     const f = ts => {
       if (t0 === null) t0 = ts;
       const t = Math.min(1, (ts - t0) / 600), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      gRot.setAttribute('transform', `rotate(${from + (deg - from) * e})`);
+      applyRot(from + (deg - from) * e);
       if (t < 1) rotAnim = requestAnimationFrame(f);
     };
     rotAnim = requestAnimationFrame(f);
@@ -604,10 +610,19 @@ if (typeof module !== 'undefined') module.exports = CC;
   buildBoard();
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) {}
-  if (saved && saved.st && saved.st.board && saved.st.board.length === CC.N) {
+  if (location.hash === '#demo-finish') {
+    // test position: Red is one step from finishing
+    st = CC.newGame(2); st.board.fill(-1);
+    const t = CC.cornerCells[st.players[0].target], home = CC.cornerCells[st.players[1].target];
+    t.forEach(i => st.board[i] = 0);
+    const gap = t.find(i => CC.nbr[i].some(j => j >= 0 && CC.cells[j].corner < 0));
+    st.board[gap] = -1; st.board[CC.nbr[gap].find(j => j >= 0 && CC.cells[j].corner < 0)] = 0;
+    home.forEach(i => st.board[i] = 1);
+    history = []; render(); saved = null;
+  } else if (saved && saved.st && saved.st.board && saved.st.board.length === CC.N) {
     st = saved.st; history = saved.history || []; render(); setRotation(saved.rot || 0, false);
     if (st.over) openSetup(false);
-  } else {
+  } else if (!st) {
     st = CC.newGame(prefs.n); render(); openSetup(false);
   }
   // no pinch / double-tap zoom on the board
