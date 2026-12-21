@@ -481,7 +481,7 @@ if (typeof module !== 'undefined') module.exports = AC;
       el('circle', { cx: 0.3, cy: -0.3, r: 0.2, fill: '#0b2236', stroke: '#fff', 'stroke-width': 0.04 }, g);
       el('text', { x: 0.3, y: -0.23, 'font-size': 0.24, 'text-anchor': 'middle', fill: '#fff', 'font-weight': 700 }, g, '×' + count);
     }
-    if (movableI != null) { var hit = el('circle', { r: 0.62, fill: 'transparent' }, g); g.setAttribute('data-k', k); g.setAttribute('data-i', movableI); g.style.cursor = 'pointer'; }
+    if (movableI != null) { var hit = el('circle', { r: 0.62, fill: 'transparent' }, g); g.setAttribute('data-k', k); g.setAttribute('data-i', movableI); g.style.cursor = 'pointer'; g.setAttribute('role', 'button'); g.setAttribute('aria-label', ZH[k] + '色飛機 ' + EN[k] + ' plane'); }
     return g;
   }
 
