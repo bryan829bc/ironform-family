@@ -29,7 +29,6 @@ body:not(.faceoff) #topBar { visibility: hidden; min-height: 10px; padding: 0; }
   background: radial-gradient(circle at 35% 30%, #fff 0, var(--c) 30%, color-mix(in srgb, var(--c) 55%, #000) 100%); box-shadow: 0 1px 3px #0008; }
 #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
 #board { width: 100%; height: 100%; max-width: 100%; max-height: 100%; touch-action: none; }
-.marble.mine { animation: none; }
 .selring { animation: pulse 1s ease-in-out infinite; }
 .dest { animation: pulse 1.1s ease-in-out infinite; }
 .dest.jump { stroke-dasharray: 0.14 0.07; }
@@ -60,7 +59,8 @@ dialog button.primary { background: #c8202a; color: #fff; border-color: #c8202a;
 dialog button small { color: #7a6a58; } dialog button.primary small { color: #ffe1e1; }
 #counts { display: flex; gap: 8px; }
 #counts button { flex: 1; font-size: 22px; font-weight: 600; }
-#counts button.on { background: #2b2118; color: #fff; border-color: #2b2118; }
+#counts button.on, .seg button.on { background: #2b2118; color: #fff; border-color: #2b2118; }
+.seg { display: flex; gap: 8px; } .seg button { flex: 1; font-size: 16px; padding: 8px 6px; } .seg button.on small { color: #d8c8b0; }
 .nm { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .nm .cz { width: 54px; font-weight: 600; } .nm .cz small { display: block; font-weight: 400; color: #7a6a58; font-size: 11px; }
 .nm input { flex: 1; min-width: 0; font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 12px; border: 1px solid #d8ccb6; background: #fff; -webkit-user-select: text; user-select: text; }
@@ -88,6 +88,7 @@ dialog button small { color: #7a6a58; } dialog button.primary small { color: #ff
   <div class="btns">
     <button id="undo">↶ 復原<small>Undo</small></button>
     <button id="flip">⟲ 轉向<small>Flip</small></button>
+    <button id="muteBtn">🔊 語音<small>Voice on</small></button>
     <button id="rulesBtn">規則<small>Rules</small></button>
     <button id="menuBtn">☰ 新局<small>New game</small></button>
   </div>
@@ -100,6 +101,8 @@ dialog button small { color: #7a6a58; } dialog button.primary small { color: #ff
   <div id="counts"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
   <h3>玩家名 <span class="en">Names (optional)</span></h3>
   <div id="names"></div>
+  <h3>語音講解 <span class="en">Voice guide</span></h3>
+  <div id="voiceSel" class="seg"><button data-v="yue">廣東話</button><button data-v="en">English</button><button data-v="both">兩種都講<small>Both</small></button><button data-v="off">關<small>Off</small></button></div>
   <h3>設定 <span class="en">Options</span></h3>
   <label class="opt"><input type="checkbox" id="optTurn"><span>棋盤轉向當前玩家<small>Turn the board to face whoever's turn it is</small></span></label>
   <label class="opt"><input type="checkbox" id="optStay"><span>入咗對角唔可以再出<small>A marble that reaches its target corner stays in it</small></span></label>
@@ -120,7 +123,7 @@ dialog button small { color: #7a6a58; } dialog button.primary small { color: #ff
     <li>3 人或以上會繼續玩到排晒名次。<span class="en">With 3 or more players the game goes on until every place is decided.</span></li>
     <li><b>鏡像長跳（可選）：</b>同一直線上，跳過遠處一粒波子，兩邊空位數目一樣先可以跳。<span class="en">Long jumps (optional): jump a distant marble on a straight line if the gaps on both sides are equal and empty.</span></li>
   </ul>
-  <div class="row"><button data-close class="primary">知道 <small>Got it</small></button></div>
+  <div class="row"><button id="listenBtn">▶ 聽玩法<small>Listen</small></button><button data-close class="primary">知道 <small>Got it</small></button></div>
 </dialog>
 
 <dialog id="results">
@@ -131,6 +134,7 @@ dialog button small { color: #7a6a58; } dialog button.primary small { color: #ff
 </dialog>
 
 <script>
+const CC_VOICE = {"lines": {"intro": ["歡迎嚟玩波子棋。每人輪流，每次郁一粒波子。可以行一步，去隔籬嘅空位；或者跳過隔籬一粒波子，落喺後面嘅空位，仲可以一路連住跳。撳你嘅波子，就會見到所有可以去嘅位，再撳一個位就行得。最快將十粒波子全部擺入對面嗰隻角，就贏！", "Welcome to Chinese Checkers. Take turns, and move one marble each turn. You can step to an empty hole next to it, or jump over a marble next to it into the empty hole behind, and keep jumping as long as you can. Tap your marble to see every hole it can reach, then tap where to go. The first to fill the opposite corner with all ten marbles wins!"], "start2": ["新一局，兩個人玩。紅色先行。", "New game, 2 players. Red goes first."], "start3": ["新一局，三個人玩。紅色先行。", "New game, 3 players. Red goes first."], "start4": ["新一局，四個人玩。紅色先行。", "New game, 4 players. Red goes first."], "start5": ["新一局，五個人玩。紅色先行。", "New game, 5 players. Red goes first."], "start6": ["新一局，六個人玩。紅色先行。", "New game, 6 players. Red goes first."], "turn_red": ["輪到紅色", "Red's turn"], "skip_red": ["紅色冇棋可以行，跳過", "Red can't move, so we skip"], "place_red_1": ["紅色全部到齊，攞第一名！", "Red is all home, first place!"], "place_red_2": ["紅色全部到齊，攞第二名！", "Red is all home, second place!"], "place_red_3": ["紅色全部到齊，攞第三名！", "Red is all home, third place!"], "place_red_4": ["紅色全部到齊，攞第四名！", "Red is all home, fourth place!"], "place_red_5": ["紅色全部到齊，攞第五名！", "Red is all home, fifth place!"], "place_red_6": ["紅色全部到齊，攞第六名！", "Red is all home, sixth place!"], "turn_blue": ["輪到藍色", "Blue's turn"], "skip_blue": ["藍色冇棋可以行，跳過", "Blue can't move, so we skip"], "place_blue_1": ["藍色全部到齊，攞第一名！", "Blue is all home, first place!"], "place_blue_2": ["藍色全部到齊，攞第二名！", "Blue is all home, second place!"], "place_blue_3": ["藍色全部到齊，攞第三名！", "Blue is all home, third place!"], "place_blue_4": ["藍色全部到齊，攞第四名！", "Blue is all home, fourth place!"], "place_blue_5": ["藍色全部到齊，攞第五名！", "Blue is all home, fifth place!"], "place_blue_6": ["藍色全部到齊，攞第六名！", "Blue is all home, sixth place!"], "turn_green": ["輪到綠色", "Green's turn"], "skip_green": ["綠色冇棋可以行，跳過", "Green can't move, so we skip"], "place_green_1": ["綠色全部到齊，攞第一名！", "Green is all home, first place!"], "place_green_2": ["綠色全部到齊，攞第二名！", "Green is all home, second place!"], "place_green_3": ["綠色全部到齊，攞第三名！", "Green is all home, third place!"], "place_green_4": ["綠色全部到齊，攞第四名！", "Green is all home, fourth place!"], "place_green_5": ["綠色全部到齊，攞第五名！", "Green is all home, fifth place!"], "place_green_6": ["綠色全部到齊，攞第六名！", "Green is all home, sixth place!"], "turn_yellow": ["輪到黃色", "Yellow's turn"], "skip_yellow": ["黃色冇棋可以行，跳過", "Yellow can't move, so we skip"], "place_yellow_1": ["黃色全部到齊，攞第一名！", "Yellow is all home, first place!"], "place_yellow_2": ["黃色全部到齊，攞第二名！", "Yellow is all home, second place!"], "place_yellow_3": ["黃色全部到齊，攞第三名！", "Yellow is all home, third place!"], "place_yellow_4": ["黃色全部到齊，攞第四名！", "Yellow is all home, fourth place!"], "place_yellow_5": ["黃色全部到齊，攞第五名！", "Yellow is all home, fifth place!"], "place_yellow_6": ["黃色全部到齊，攞第六名！", "Yellow is all home, sixth place!"], "turn_purple": ["輪到紫色", "Purple's turn"], "skip_purple": ["紫色冇棋可以行，跳過", "Purple can't move, so we skip"], "place_purple_1": ["紫色全部到齊，攞第一名！", "Purple is all home, first place!"], "place_purple_2": ["紫色全部到齊，攞第二名！", "Purple is all home, second place!"], "place_purple_3": ["紫色全部到齊，攞第三名！", "Purple is all home, third place!"], "place_purple_4": ["紫色全部到齊，攞第四名！", "Purple is all home, fourth place!"], "place_purple_5": ["紫色全部到齊，攞第五名！", "Purple is all home, fifth place!"], "place_purple_6": ["紫色全部到齊，攞第六名！", "Purple is all home, sixth place!"], "turn_white": ["輪到白色", "White's turn"], "skip_white": ["白色冇棋可以行，跳過", "White can't move, so we skip"], "place_white_1": ["白色全部到齊，攞第一名！", "White is all home, first place!"], "place_white_2": ["白色全部到齊，攞第二名！", "White is all home, second place!"], "place_white_3": ["白色全部到齊，攞第三名！", "White is all home, third place!"], "place_white_4": ["白色全部到齊，攞第四名！", "White is all home, fourth place!"], "place_white_5": ["白色全部到齊，攞第五名！", "White is all home, fifth place!"], "place_white_6": ["白色全部到齊，攞第六名！", "White is all home, sixth place!"], "jump2": ["連跳兩下！", "2 jumps in a row!"], "jump3": ["連跳三下！", "3 jumps in a row!"], "jump4": ["連跳四下！", "4 jumps in a row!"], "jump5": ["連跳五下！", "5 jumps in a row!"], "jump6": ["連跳六下！", "6 jumps in a row!"], "jump7": ["連跳七下！", "7 jumps in a row!"], "jump8": ["連跳八下！", "8 jumps in a row!"], "jumpmany": ["連跳好多下，犀利！", "What a jump chain!"], "corner": ["入咗對角！", "Into the corner!"], "over": ["完場！多謝大家。", "Game over! Well played, everyone."], "nomove": ["呢粒波子行唔到", "That marble can't move"], "undo": ["返轉頭一步", "Move undone"]}, "clips": {"yue": {"intro": "71f5ef01", "start2": "041b0627", "start3": "4fa79181", "start4": "9d2a257f", "start5": "19211171", "start6": "9d86ed34", "turn_red": "25a41f6e", "skip_red": "249aefe8", "place_red_1": "253f5a8e", "place_red_2": "3a0d960f", "place_red_3": "b78e06a3", "place_red_4": "141e155c", "place_red_5": "c260889c", "place_red_6": "08d5b617", "turn_blue": "dc4968d2", "skip_blue": "b91308d9", "place_blue_1": "302b5ae1", "place_blue_2": "b7b30f9e", "place_blue_3": "907681c4", "place_blue_4": "bffb7338", "place_blue_5": "2f7680b2", "place_blue_6": "dadd42de", "turn_green": "c661be6f", "skip_green": "1a528543", "place_green_1": "162ae5c9", "place_green_2": "40742981", "place_green_3": "78b59ac8", "place_green_4": "f6d486b0", "place_green_5": "7e1ae868", "place_green_6": "6d004fad", "turn_yellow": "b9bc3491", "skip_yellow": "cfa74aab", "place_yellow_1": "22666585", "place_yellow_2": "7658fa33", "place_yellow_3": "63efb088", "place_yellow_4": "a8fe0626", "place_yellow_5": "c50d6c84", "place_yellow_6": "1b78b732", "turn_purple": "a31b3df8", "skip_purple": "1b21555a", "place_purple_1": "df2d9352", "place_purple_2": "6ac80a18", "place_purple_3": "40f9b313", "place_purple_4": "674d8a08", "place_purple_5": "445ce2ae", "place_purple_6": "cdfa331b", "turn_white": "04fe3c73", "skip_white": "c96d5a2e", "place_white_1": "e00e2c13", "place_white_2": "ba4c36f1", "place_white_3": "847955d9", "place_white_4": "872b0ba3", "place_white_5": "f24aff5f", "place_white_6": "dcc198a5", "jump2": "074f8504", "jump3": "ef5c40c6", "jump4": "e1661aae", "jump5": "c36cc190", "jump6": "0f2d5902", "jump7": "3f487ad9", "jump8": "fb8871b6", "jumpmany": "796ed3ea", "corner": "40b7d929", "over": "528b382b", "nomove": "ea177ab1", "undo": "ec64588d"}, "en": {"intro": "95133bbf", "start2": "8acda5e2", "start3": "17c80582", "start4": "522c9a84", "start5": "141a2371", "start6": "e8846d16", "turn_red": "89d9cc75", "skip_red": "4211feac", "place_red_1": "6f735fb4", "place_red_2": "bfa002b0", "place_red_3": "15775b36", "place_red_4": "d73a856f", "place_red_5": "881069fc", "place_red_6": "072a9703", "turn_blue": "0fb07514", "skip_blue": "e5d48e1b", "place_blue_1": "dd1cb20f", "place_blue_2": "a70cb5a2", "place_blue_3": "77e1e414", "place_blue_4": "eced3f9a", "place_blue_5": "366060db", "place_blue_6": "dc37ae44", "turn_green": "c12a95ca", "skip_green": "1b7e5790", "place_green_1": "1d23774f", "place_green_2": "bcf99eb3", "place_green_3": "309ea100", "place_green_4": "3e513942", "place_green_5": "97bff883", "place_green_6": "27f3d2bf", "turn_yellow": "9fdcaffa", "skip_yellow": "e897603b", "place_yellow_1": "7f623dba", "place_yellow_2": "466780c6", "place_yellow_3": "728d8ed6", "place_yellow_4": "d2abd378", "place_yellow_5": "145dd056", "place_yellow_6": "a991bdf2", "turn_purple": "bcf4ecb1", "skip_purple": "0c2549de", "place_purple_1": "ae2a9842", "place_purple_2": "749b02ff", "place_purple_3": "42ba86d4", "place_purple_4": "eab1e279", "place_purple_5": "261a6072", "place_purple_6": "f6dbad52", "turn_white": "1464d998", "skip_white": "9785ff4d", "place_white_1": "1536c078", "place_white_2": "503f90d4", "place_white_3": "a69350ff", "place_white_4": "02f9668b", "place_white_5": "ef5e2442", "place_white_6": "83385127", "jump2": "f46aaedf", "jump3": "c6352450", "jump4": "61f958a5", "jump5": "dd338727", "jump6": "28a699ea", "jump7": "b183923e", "jump8": "5125395a", "jumpmany": "a94dc77e", "corner": "dd0fd36c", "over": "e79ada97", "nomove": "4ab8762c", "undo": "e57e8acd"}}};
 // 波子棋 Chinese Checkers — game rules (no screen code here, so it can be tested on its own)
 const CC = (() => {
   const R = 4; // hexagon radius; star = 121 holes
@@ -310,7 +314,7 @@ if (typeof module !== 'undefined') module.exports = CC;
   const SAVE = 'cc-game-v1', PREFS = 'cc-prefs-v1';
 
   let st = null, history = [], selected = -1, moves = new Map(), busy = false, rot = 0;
-  let prefs = { n: 2, names: [], longJump: false, stayInTarget: true, autoTurn: false, sound: true };
+  let prefs = { n: 2, names: [], longJump: false, stayInTarget: true, autoTurn: false, sound: true, voice: 'yue', mute: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS) || '{}')); } catch (e) {}
   const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} };
   const saveGame = () => { try { localStorage.setItem(SAVE, JSON.stringify({ st, history: history.slice(-60), rot })); } catch (e) {} };
@@ -338,6 +342,65 @@ if (typeof module !== 'undefined') module.exports = CC;
       o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + len + 0.02);
     } catch (e) {}
   }
+
+  // ---------- voice guide (廣東話 / English / both) ----------
+  // Recorded clips in voice/<lang>/<key>.mp3 (listed in CC_VOICE.clips); the iPad's own voice reads any line without a clip.
+  const audio = new Audio(); audio.preload = 'auto';
+  let vq = [], vBusy = false, unlocked = false;
+  audio.addEventListener('ended', () => nextLine());
+  audio.addEventListener('error', () => speakFallback(audio._item));
+  function unlockAudio() {
+    if (unlocked) return; unlocked = true;
+    try { audio.muted = true; audio.src = 'voice/yue/corner.mp3'; const p = audio.play(); if (p && p.then) p.then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; }); else audio.muted = false; } catch (e) {}
+    if (window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
+  }
+  const langs = () => prefs.voice === 'both' ? ['yue', 'en'] : prefs.voice === 'en' ? ['en'] : prefs.voice === 'yue' ? ['yue'] : [];
+  function say(keys, urgent) {
+    if (!Array.isArray(keys)) keys = [keys];
+    keys = keys.filter(k => CC_VOICE.lines[k]);
+    if (!keys.length || prefs.mute) return;
+    if (urgent) stopVoice();
+    // in "both" mode each line is said in Cantonese then English
+    for (const k of keys) for (const l of langs()) vq.push({ k, l });
+    if (vq.length > 8) vq.splice(0, vq.length - 8);
+    if (!vBusy) nextLine();
+  }
+  function stopVoice() {
+    vq = []; vBusy = false;
+    try { audio.pause(); } catch (e) {}
+    if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  function nextLine() {
+    const it = vq.shift();
+    if (!it) { vBusy = false; return; }
+    vBusy = true;
+    const ver = (CC_VOICE.clips[it.l] || {})[it.k];
+    if (ver && location.protocol.startsWith('http')) {
+      audio._item = it;
+      audio.src = `voice/${it.l}/${it.k}.mp3?v=${ver}`;
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => speakFallback(it));
+    } else speakFallback(it);
+  }
+  function speakFallback(it) {
+    const text = it && CC_VOICE.lines[it.k] && CC_VOICE.lines[it.k][it.l === 'yue' ? 0 : 1];
+    if (!text || !window.speechSynthesis) { setTimeout(nextLine, 30); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = it.l === 'yue' ? 'zh-HK' : 'en-GB';
+    const vs = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith(u.lang) || (it.l === 'en' && v.lang.startsWith('en')));
+    if (vs.length) u.voice = vs[0];
+    u.onend = u.onerror = () => nextLine();
+    speechSynthesis.speak(u);
+  }
+  function prefetchClips() { // warm the cache so the voice starts at once and works offline
+    const todo = [];
+    for (const l of langs()) for (const k in (CC_VOICE.clips[l] || {})) todo.push(`voice/${l}/${k}.mp3?v=${CC_VOICE.clips[l][k]}`);
+    let i = 0;
+    const go = () => { if (i >= todo.length) return; fetch(todo[i++]).catch(() => {}).then(() => setTimeout(go, 50)); };
+    if ('fetch' in window && location.protocol.startsWith('http')) setTimeout(go, 2000);
+  }
+  const turnKey = p => 'turn_' + color(p).id;
+  function setMuteBtn() { $('#muteBtn').innerHTML = prefs.mute || prefs.voice === 'off' ? '🔇 靜音<small>Voice off</small>' : '🔊 語音<small>Voice on</small>'; }
 
   // ---------- board drawing ----------
   const svg = $('#board');
@@ -374,8 +437,6 @@ if (typeof module !== 'undefined') module.exports = CC;
     const hg = el('radialGradient', { id: 'hole', cx: '50%', cy: '40%', r: '60%' }, defs);
     el('stop', { offset: '0%', 'stop-color': '#1a1410' }, hg);
     el('stop', { offset: '100%', 'stop-color': '#4a3c30' }, hg);
-    const sh = el('filter', { id: 'shadow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
-    el('feDropShadow', { dx: '0.05', dy: '0.09', stdDeviation: '0.06', 'flood-opacity': '0.45' }, sh);
 
     gRot = el('g', { id: 'rot' }, svg);
     el('polygon', { points: starOutline(MARGIN + 0.22), fill: '#c8202a' }, gRot);
@@ -388,7 +449,7 @@ if (typeof module !== 'undefined') module.exports = CC;
     gMarks = el('g', {}, gRot);
     gHoles = el('g', {}, gRot);
     CC.cells.forEach((c, i) => { const [x, y] = pos(i); el('circle', { cx: x, cy: y, r: 0.27, fill: 'url(#hole)', 'data-i': i, class: 'hole' }, gHoles); });
-    gMarbles = el('g', { filter: 'url(#shadow)' }, gRot);
+    gMarbles = el('g', {}, gRot); // no SVG filter here: Safari can leave filtered marbles unpainted after they move
     gFx = el('g', {}, gRot);
     // big invisible touch targets on top
     const hit = el('g', { id: 'hit' }, gRot);
@@ -420,9 +481,11 @@ if (typeof module !== 'undefined') module.exports = CC;
     st.board.forEach((p, i) => {
       if (p < 0) return;
       const [x, y] = pos(i);
-      const m = el('circle', { cx: x, cy: y, r: 0.4, fill: `url(#m-${color(p).id})`, stroke: color(p).id === 'white' ? '#9a948a' : shade(color(p).hex, -0.55), 'stroke-width': 0.03, class: 'marble' + (i === selected ? ' sel' : ''), 'data-i': i }, gMarbles);
-      if (!st.over && p === st.turn && !busy) m.classList.add('mine');
+      const m = marble(p, x, y, gMarbles);
+      m.setAttribute('data-i', i);
     });
+    const drawn = gMarbles.querySelectorAll('g.marble').length, onBoard = st.board.filter(x => x >= 0).length;
+    if (drawn !== onBoard) console.warn('marble count mismatch', drawn, onBoard);
     if (selected >= 0) {
       const [x, y] = pos(selected);
       el('circle', { cx: x, cy: y, r: 0.5, fill: 'none', stroke: '#111', 'stroke-width': 0.07, class: 'selring' }, gFx);
@@ -436,6 +499,21 @@ if (typeof module !== 'undefined') module.exports = CC;
     renderBars();
   }
   const soft = hex => shade(hex, 0.62);
+  // one marble = a soft shadow + a shiny ball, kept upright (shine at top-left) however the board is turned
+  function marble(p, x, y, parent) {
+    const g = el('g', { class: 'marble', transform: `rotate(${-rotNow} ${x} ${y})` }, parent);
+    g.dataset.x = x; g.dataset.y = y;
+    el('circle', { cx: x + 0.05, cy: y + 0.09, r: 0.41, fill: '#000', 'fill-opacity': 0.28 }, g);
+    el('circle', { cx: x, cy: y, r: 0.4, fill: `url(#m-${color(p).id})`, stroke: color(p).id === 'white' ? '#9a948a' : shade(color(p).hex, -0.55), 'stroke-width': 0.03 }, g);
+    return g;
+  }
+  function moveMarble(g, x, y, r) {
+    const [sh, ball] = g.children;
+    ball.setAttribute('cx', x); ball.setAttribute('cy', y); ball.setAttribute('r', r);
+    sh.setAttribute('cx', x + 0.05 + (r - 0.4)); sh.setAttribute('cy', y + 0.09 + (r - 0.4) * 2); sh.setAttribute('r', r + 0.01);
+    g.dataset.x = x; g.dataset.y = y;
+    g.setAttribute('transform', `rotate(${-rotNow} ${x} ${y})`);
+  }
 
   function renderBars() {
     const nameBox = $('#turnName'), top = $('#topTurn');
@@ -451,11 +529,11 @@ if (typeof module !== 'undefined') module.exports = CC;
   const medal = k => ['', '🥇', '🥈', '🥉'][k] || `第${k}名`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  let rotAnim = 0;
-  // keep the shine on every marble at the top-left however the board is turned
+  let rotAnim = 0, rotNow = 0;
   function applyRot(a) {
+    rotNow = a;
     gRot.setAttribute('transform', `rotate(${a})`);
-    svg.querySelectorAll('defs radialGradient[id^="m-"]').forEach(g => g.setAttribute('gradientTransform', `rotate(${-a} .5 .5)`));
+    svg.querySelectorAll('g.marble').forEach(g => g.setAttribute('transform', `rotate(${-a} ${g.dataset.x} ${g.dataset.y})`));
   }
   function setRotation(deg, animate = true) {
     const from = rot; rot = deg;
@@ -481,6 +559,7 @@ if (typeof module !== 'undefined') module.exports = CC;
   // ---------- input ----------
   function onTap(e) {
     e.preventDefault();
+    unlockAudio();
     if (busy || st.over) return;
     const i = +e.target.dataset.i;
     if (Number.isNaN(i)) return;
@@ -489,7 +568,7 @@ if (typeof module !== 'undefined') module.exports = CC;
       if (i === selected) { selected = -1; moves = new Map(); render(); return; }
       selected = i; moves = CC.movesFor(st, i);
       tick(moves.size ? 700 : 240, 0.05, 0.08);
-      if (!moves.size) toast('呢粒冇路行 · This marble can\'t move');
+      if (!moves.size) { toast('呢粒冇路行 · This marble can\'t move'); say('nomove', true); }
       render(); return;
     }
     if (st.board[i] >= 0 && st.board[i] !== st.turn) toast(`而家輪到 ${color(st.turn).zh}色 · It's ${color(st.turn).en}'s turn`);
@@ -498,29 +577,20 @@ if (typeof module !== 'undefined') module.exports = CC;
 
   function doMove(from, to) {
     const path = moves.get(to);
+    if (!path || busy) return;
     busy = true;
     const p = st.turn;
     selected = -1; moves = new Map();
-    const mover = gMarbles.querySelector(`[data-i="${from}"]`);
     render();
-    const ghost = gMarbles.querySelector(`[data-i="${from}"]`);
-    if (ghost) ghost.remove();
-    const m = el('circle', { r: 0.4, fill: `url(#m-${color(p).id})`, stroke: shade(color(p).hex, -0.55), 'stroke-width': 0.03 }, gFx);
-    const hop = path.length > 2 ? 230 : 200;
-    let k = 0, t0 = null;
-    const step = ts => {
-      if (t0 === null) t0 = ts;
-      let t = (ts - t0) / hop;
-      if (t >= 1) { k++; t0 = ts; t = 0; if (k < path.length - 1) tick(path.length > 2 ? 620 + k * 60 : 520); }
-      if (k >= path.length - 1) { finish(); return; }
-      const [x1, y1] = pos(path[k]), [x2, y2] = pos(path[k + 1]);
-      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const lift = path.length > 2 ? Math.sin(Math.PI * t) * 0.12 : 0;
-      m.setAttribute('cx', x1 + (x2 - x1) * e); m.setAttribute('cy', y1 + (y2 - y1) * e);
-      m.setAttribute('r', 0.4 + lift);
-      requestAnimationFrame(step);
-    };
+    const still = gMarbles.querySelector(`[data-i="${from}"]`);
+    if (still) still.remove();
+    const [sx, sy] = pos(from);
+    const m = marble(p, sx, sy, gFx);
+    const hop = window.CC_FAST ? 2 : path.length > 2 ? 230 : 200;
+    let k = 0, t0 = null, done = false;
     const finish = () => {
+      if (done) return; done = true;
+      clearTimeout(safety);
       history.push(st);
       st = CC.applyMove(st, from, to);
       busy = false;
@@ -528,10 +598,36 @@ if (typeof module !== 'undefined') module.exports = CC;
       render(); saveGame();
       afterMove();
     };
-    if (mover === null) finish(); else requestAnimationFrame(step);
+    // if the animation is held up (app in background, slow frame), the move still lands
+    const safety = setTimeout(finish, hop * (path.length - 1) + 800);
+    const step = ts => {
+      if (done) return;
+      if (t0 === null) t0 = ts;
+      let t = (ts - t0) / hop;
+      if (t >= 1) { k++; t0 = ts; t = 0; if (k < path.length - 1) tick(path.length > 2 ? 620 + k * 60 : 520); }
+      if (k >= path.length - 1) { finish(); return; }
+      const [x1, y1] = pos(path[k]), [x2, y2] = pos(path[k + 1]);
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const lift = path.length > 2 ? Math.sin(Math.PI * t) * 0.12 : 0;
+      moveMarble(m, x1 + (x2 - x1) * e, y1 + (y2 - y1) * e, 0.4 + lift);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   function afterMove() {
+    const lm = st.lastMove, lines = [];
+    if (st.justFinished >= 0) lines.push(`place_${color(st.justFinished).id}_${st.places[st.justFinished]}`);
+    else if (lm && CC.cells[lm.to].corner === st.players[lm.player].target && CC.cells[lm.from].corner !== st.players[lm.player].target) lines.push('corner');
+    else if (lm && lm.path.length > 2) lines.push(lm.path.length - 1 <= 8 ? 'jump' + (lm.path.length - 1) : 'jumpmany');
+    (st.skipped || []).forEach(p => lines.push('skip_' + color(p).id));
+    if (st.over) {
+      // say who came last too, then game over
+      const last = st.places.indexOf(st.n);
+      if (last >= 0 && last !== st.justFinished) lines.push(`place_${color(last).id}_${st.n}`);
+      lines.push('over');
+    } else lines.push(turnKey(st.turn));
+    say(lines, true);
     if (st.justFinished >= 0 && !st.over) {
       toast(`🎉 ${pname(st.justFinished)} ${medal(st.places[st.justFinished])}！全部到達 · All home!`, 3200);
       fanfare();
@@ -553,7 +649,7 @@ if (typeof module !== 'undefined') module.exports = CC;
   $('#undo').onclick = () => {
     if (!history.length || busy) return;
     st = history.pop(); selected = -1; moves = new Map();
-    render(); saveGame(); faceCurrent(); tick(330);
+    render(); saveGame(); faceCurrent(); tick(330); say(['undo', turnKey(st.turn)], true);
   };
   $('#flip').onclick = () => { setRotation(rot + 180); saveGame(); };
   $('#menuBtn').onclick = () => openSetup(true);
@@ -580,21 +676,37 @@ if (typeof module !== 'undefined') module.exports = CC;
     });
     $('#optLong').checked = prefs.longJump; $('#optStay').checked = prefs.stayInTarget;
     $('#optTurn').checked = prefs.autoTurn; $('#optSound').checked = prefs.sound;
+    document.querySelectorAll('#voiceSel button').forEach(b => b.classList.toggle('on', b.dataset.v === prefs.voice));
   }
   document.querySelectorAll('#counts button').forEach(b => b.onclick = () => { prefs.n = +b.dataset.n; savePrefs(); renderSetup(); });
   $('#optLong').onchange = e => { prefs.longJump = e.target.checked; savePrefs(); };
   $('#optStay').onchange = e => { prefs.stayInTarget = e.target.checked; savePrefs(); };
   $('#optTurn').onchange = e => { prefs.autoTurn = e.target.checked; savePrefs(); if (st) { if (prefs.autoTurn) faceCurrent(); } };
   $('#optSound').onchange = e => { prefs.sound = e.target.checked; savePrefs(); };
+  document.querySelectorAll('#voiceSel button').forEach(b => b.onclick = () => {
+    prefs.voice = b.dataset.v; prefs.mute = false; savePrefs(); renderSetup(); setMuteBtn(); unlockAudio();
+    if (prefs.voice !== 'off') { say(turnKey(0), true); prefetchClips(); } else stopVoice();
+  });
+  $('#muteBtn').onclick = () => {
+    unlockAudio();
+    if (prefs.voice === 'off') { prefs.voice = 'yue'; prefs.mute = false; } else prefs.mute = !prefs.mute;
+    savePrefs(); setMuteBtn();
+    if (prefs.mute) { stopVoice(); toast('語音已關 · Voice off'); } else { toast('語音已開 · Voice on'); if (st && !st.over) say(turnKey(st.turn), true); }
+  };
+  $('#listenBtn').onclick = () => { unlockAudio(); if (prefs.voice === 'off' || prefs.mute) { prefs.mute = false; if (prefs.voice === 'off') prefs.voice = 'yue'; savePrefs(); setMuteBtn(); } say('intro', true); };
+  $('#rules').addEventListener('close', () => stopVoice());
   $('#start').onclick = () => {
     st = CC.newGame(prefs.n, { names: prefs.names.slice(0, prefs.n), longJump: prefs.longJump, stayInTarget: prefs.stayInTarget });
     history = []; selected = -1; moves = new Map();
     setRotation(0, false);
     $('#setup').close(); render(); saveGame(); faceCurrent(); tick(660);
+    unlockAudio(); prefetchClips();
+    say(prefs.firstGameDone ? ['start' + prefs.n] : ['intro', 'start' + prefs.n], true);
+    if (!prefs.firstGameDone) { prefs.firstGameDone = true; savePrefs(); }
   };
   $('#resume').onclick = () => {
     // options that only change behaviour, not the board, apply straight away
-    $('#setup').close(); faceCurrent();
+    $('#setup').close(); faceCurrent(); unlockAudio(); say(turnKey(st.turn), true);
   };
 
   function showResults() {
@@ -607,7 +719,7 @@ if (typeof module !== 'undefined') module.exports = CC;
   $('#newSetup').onclick = () => { $('#results').close(); openSetup(false); };
 
   // ---------- start ----------
-  buildBoard();
+  buildBoard(); setMuteBtn(); prefetchClips();
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) {}
   if (location.hash === '#demo-finish') {
@@ -629,7 +741,7 @@ if (typeof module !== 'undefined') module.exports = CC;
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.__cc = { get st() { return st; }, doMove: (a, b) => { moves = CC.movesFor(st, a); doMove(a, b); } };
+  window.__cc = { get st() { return st; }, get busy() { return busy; }, doMove: (a, b) => { moves = CC.movesFor(st, a); doMove(a, b); } };
 })();
 
 </script>
