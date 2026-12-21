@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>飛行棋 Aeroplane Chess</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="飛行棋">
+<meta name="theme-color" content="#14324a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root { --bg: #14324a; --panel: #1d4361; --ink: #f6fbff; --muted: #b9cfe0; --y: #f2c021; --b: #2a6fe0; --g: #25a04a; --r: #e0343a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at center, #22557a 0%, var(--bg) 75%); color: var(--ink);
+  font-family: -apple-system, "PingFang HK", "PingFang TC", "Heiti TC", "Noto Sans TC", system-ui, sans-serif;
+  overscroll-behavior: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; overflow: hidden; }
+body { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#app { display: flex; flex-direction: column; height: 100%; }
+#stage { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 4px; }
+#board { width: 100%; height: 100%; touch-action: none; transition: transform .6s ease; }
+#board.flipped { transform: rotate(180deg); }
+.panel { display: flex; align-items: center; gap: 12px; padding: 8px 14px; flex: none; }
+#panelB { transform: rotate(180deg); }
+.panel .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.turn { font-size: 21px; font-weight: 600; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg { font-size: 15px; color: var(--muted); min-height: 20px; line-height: 1.25; }
+.en { color: var(--muted); font-size: .8em; font-weight: 400; }
+.sw { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 2px solid #fff; flex: none; }
+.places { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.places span { display: inline-flex; align-items: center; gap: 4px; }
+.places .sw { width: 14px; height: 14px; border-width: 1px; }
+.dice { width: 78px; height: 78px; flex: none; border-radius: 16px; background: #fffdf7; border: 4px solid var(--c, #fff); padding: 9px;
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); box-shadow: 0 4px 10px #0007; cursor: pointer; position: relative; }
+.dice i { width: 13px; height: 13px; border-radius: 50%; background: #222; place-self: center; visibility: hidden; }
+.dice.f1 i:nth-child(5), .dice.f2 i:nth-child(1), .dice.f2 i:nth-child(9), .dice.f3 i:nth-child(1), .dice.f3 i:nth-child(5), .dice.f3 i:nth-child(9),
+.dice.f4 i:nth-child(1), .dice.f4 i:nth-child(3), .dice.f4 i:nth-child(7), .dice.f4 i:nth-child(9),
+.dice.f5 i:nth-child(1), .dice.f5 i:nth-child(3), .dice.f5 i:nth-child(5), .dice.f5 i:nth-child(7), .dice.f5 i:nth-child(9),
+.dice.f6 i:nth-child(1), .dice.f6 i:nth-child(3), .dice.f6 i:nth-child(4), .dice.f6 i:nth-child(6), .dice.f6 i:nth-child(7), .dice.f6 i:nth-child(9) { visibility: visible; }
+.dice.f1 i:nth-child(5), .dice.f4 i { background: #d62828; }
+.dice.ready { animation: bob 1.2s ease-in-out infinite; }
+.dice.ready::after { content: "擲 Roll"; position: absolute; left: 50%; bottom: -21px; transform: translateX(-50%); font-size: 13px; color: var(--ink); white-space: nowrap; }
+.dice.off { opacity: .35; cursor: default; }
+.dice.rolling { animation: tumble .12s linear infinite; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+@keyframes tumble { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(14deg) scale(.92); } 100% { transform: rotate(0) scale(1); } }
+.tools { display: flex; gap: 8px; }
+button { font: inherit; color: var(--ink); background: #2d5f86; border: 1px solid #4a7fa8; border-radius: 14px; padding: 9px 12px; min-width: 64px;
+  cursor: pointer; touch-action: manipulation; }
+button small { display: block; font-size: 11px; color: var(--muted); }
+button:active { transform: scale(.96); }
+button:disabled { opacity: .4; }
+.mov { animation: pulse .9s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+@media (orientation: landscape) {
+  #app { flex-direction: row; }
+  .panel { flex-direction: column; justify-content: center; width: 200px; padding: 14px 10px; text-align: center; }
+  .panel .info { flex: none; align-items: center; width: 100%; }
+  .turn { white-space: normal; justify-content: center; text-align: center; }
+  .places { justify-content: center; }
+  .tools { flex-direction: column; width: 100%; }
+  .dice { width: 92px; height: 92px; }
+  .dice i { width: 15px; height: 15px; }
+}
+#toast { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.9); background: #000c; color: #fff; padding: 14px 22px;
+  border-radius: 18px; font-size: 22px; font-weight: 600; text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; z-index: 5; max-width: 80vw; }
+#toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#toast small { display: block; font-size: 15px; font-weight: 400; color: #ddd; }
+#toast.flip { transform: translate(-50%, -50%) rotate(180deg); }
+dialog { border: none; border-radius: 22px; padding: 20px 22px; max-width: min(640px, 94vw); max-height: 92dvh; overflow: auto; background: #fbf7ee; color: #1b2a36; }
+dialog::backdrop { background: #0009; }
+dialog h2 { margin: 0 0 8px; font-size: 26px; } dialog h2 small { font-size: 15px; color: #66788a; font-weight: 400; }
+dialog h3 { margin: 16px 0 8px; font-size: 18px; }
+dialog .en { color: #66788a; }
+dialog button { background: #e6edf3; color: #1b2a36; border-color: #c7d4df; }
+dialog button small { color: #5b6d7d; }
+dialog button.primary { background: #c8202a; color: #fff; border-color: #c8202a; font-weight: 600; } dialog button.primary small { color: #ffe1e1; }
+.row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pl { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; border: 2px solid #d5dde4; background: #fff; }
+.pl.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
+.pl input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--c); flex: none; }
+.pl input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 6px 8px; border-radius: 9px; border: 1px solid #cbd5de; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #e5e9ee; font-size: 16px; }
+.opt input[type=checkbox] { width: 24px; height: 24px; flex: none; margin-top: 1px; }
+.opt small { display: block; color: #66788a; font-size: 13px; }
+.opt select { font: inherit; font-size: 15px; padding: 4px 6px; border-radius: 8px; margin-top: 4px; }
+.hint { font-size: 13px; color: #66788a; }
+.err { color: #c8202a; font-size: 14px; min-height: 18px; }
+#rules li { margin-bottom: 9px; line-height: 1.4; } #rules li .en { display: block; font-size: 14px; }
+#resultList { font-size: 22px; } #resultList li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="panel" id="panelB">
+    <div class="dice" id="diceB"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="info"><div class="turn" id="turnB"></div><div class="msg" id="msgB"></div></div>
+  </div>
+  <div id="stage"><svg id="board" role="application" aria-label="飛行棋 board" xmlns="http://www.w3.org/2000/svg" viewBox="-0.25 -0.25 15.5 15.5" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="panel" id="panelA">
+    <div class="dice" id="diceA"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="info"><div class="turn" id="turnA"></div><div class="msg" id="msgA"></div><div class="places" id="places"></div></div>
+    <div class="tools">
+      <button id="undo">↶ 復原<small>Undo</small></button>
+      <button id="flip">⟲ 轉向<small>Flip</small></button>
+      <button id="mute">🔊 語音<small>Voice on</small></button>
+      <button id="rulesBtn">規則<small>Rules</small></button>
+      <button id="menuBtn">☰ 新局<small>New game</small></button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<dialog id="setup">
+  <h2>✈ 飛行棋 <small>Aeroplane Chess</small></h2>
+  <h3>邊啲顏色玩？ <span class="en">Who's playing? (2–4)</span></h3>
+  <div class="players" id="players"></div>
+  <h3>規則 <span class="en">House rules</span></h3>
+  <div id="ruleOpts"></div>
+  <h3>顯示 <span class="en">Display</span></h3>
+  <label class="opt"><span>語音導航<small>Voice guide</small><select id="optLang"><option value="yue">廣東話 Cantonese</option><option value="en">English</option><option value="both">兩樣都講 Both</option><option value="off">關 Off</option></select></span></label>
+  <label class="opt"><input type="checkbox" id="optAuto"><span>得一個揀擇就自動行<small>Move by itself when only one plane can move</small></span></label>
+  <label class="opt"><input type="checkbox" id="optSound"><span>聲效<small>Sound</small></span></label>
+  <div class="err" id="setupErr"></div>
+  <div class="row"><button id="resume">繼續呢局<small>Back to game</small></button><button id="start" class="primary">開始新局<small>Start new game</small></button></div>
+</dialog>
+
+<dialog id="rules">
+  <h2>玩法 <small>How to play</small></h2>
+  <ul id="rulesList"></ul>
+  <div class="row"><button id="readRules">🔊 讀出嚟<small>Read aloud</small></button><button data-close class="primary">知道 <small>Got it</small></button></div>
+</dialog>
+
+<dialog id="results">
+  <h2>🏁 完場 <small>Game over</small></h2>
+  <ol id="resultList"></ol>
+  <p class="hint">總共 <span id="moveCount"></span> 步 · moves in total</p>
+  <div class="row"><button id="viewBoard">睇棋盤<small>See the board</small></button><button id="newSetup">新設定<small>New setup</small></button><button id="again" class="primary">再玩一局<small>Play again</small></button></div>
+</dialog>
+
+<script>
+// 飛行棋 Aeroplane Chess — game rules (pure logic, no screen code).
+// Colours: 0 yellow (top-left), 1 blue (top-right), 2 green (bottom-right), 3 red (bottom-left).
+// Plane position: -1 hangar, 0 take-off square, 1..51 loop squares, 52..56 home straight, 57 finished.
+var AC = (function () {
+  var HANGAR = -1, TAKEOFF = 0, LOOP_END = 51, HOME_START = 52, FINISH = 57;
+  var SHORT_FROM = 19, SHORT_TO = 31, CROSS_POS = 56; // shortcut flies 19 -> 31 over the opposite colour's home square 56
+  var TURN_ORDER = [3, 0, 1, 2]; // red, yellow, blue, green (clockwise)
+  var DEFAULT_RULES = {
+    evenTakeoff: true,   // 2/4/6 takes off (off: only 6)
+    sixAgain: true,      // a 6 rolls again
+    sixPenalty: 'front', // three 6s in a row: 'front' plane back, 'all' planes on track back, 'off'
+    colorJump: true,     // own colour square jumps 4
+    shortcut: true,      // dashed shortcut flies across
+    flyKnock: true,      // flying knocks out planes under the dashed line
+    stackBounce: true,   // single plane hitting an opponent stack bounces back home
+    exactFinish: true    // exact roll to finish, extra steps bounce back
+  };
+
+  // ---- board geometry on a 15 x 15 grid: [row, col] ----
+  var T = [];
+  (function () {
+    var i;
+    for (i = 1; i <= 5; i++) T.push([6, i]);
+    for (i = 5; i >= 0; i--) T.push([i, 6]);
+    T.push([0, 7]);
+    for (i = 0; i <= 5; i++) T.push([i, 8]);
+    for (i = 9; i <= 14; i++) T.push([6, i]);
+    T.push([7, 14]);
+    for (i = 14; i >= 9; i--) T.push([8, i]);
+    for (i = 9; i <= 14; i++) T.push([i, 8]);
+    T.push([14, 7]);
+    for (i = 14; i >= 9; i--) T.push([i, 6]);
+    for (i = 5; i >= 0; i--) T.push([8, i]);
+    T.push([7, 0]);
+    T.push([6, 0]);
+  })();
+  function rot(rc, k) { var r = rc[0], c = rc[1]; for (var i = 0; i < k; i++) { var t = r; r = c; c = 14 - t; } return [r, c]; }
+  function loopIndex(k, p) { return (13 * k + p - 1) % 52; }
+  function squareOwner(i) { return (i + 2) % 4; } // colour of loop square i
+  function isOwnColour(k, p) { return p >= 1 && p <= LOOP_END && squareOwner(loopIndex(k, p)) === k; }
+  // cell of a colour at position p (for pos 0..56); hangar/finish handled by the screen
+  function cellOf(k, p) {
+    if (p === TAKEOFF) return rot([5, 0], k);
+    if (p >= 1 && p <= LOOP_END) return T[loopIndex(k, p)];
+    if (p >= HOME_START && p <= 56) return rot([7, p - 51], k);
+    return null;
+  }
+  function cellKey(k, p) { var c = cellOf(k, p); return c ? c[0] + ',' + c[1] : null; }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function newGame(colours, names, rules) {
+    var r = {}, key;
+    for (key in DEFAULT_RULES) r[key] = DEFAULT_RULES[key];
+    if (rules) for (key in rules) if (key in DEFAULT_RULES) r[key] = rules[key];
+    var order = TURN_ORDER.filter(function (k) { return colours.indexOf(k) >= 0; });
+    if (order.length < 2) throw new Error('need 2-4 players');
+    var planes = [null, null, null, null], nm = ['', '', '', ''];
+    order.forEach(function (k) { planes[k] = [HANGAR, HANGAR, HANGAR, HANGAR]; nm[k] = (names && names[k]) || ''; });
+    return { v: 1, rules: r, order: order, cur: 0, planes: planes, names: nm, roll: null, sixes: 0,
+      phase: 'roll', places: [], msg: null, moves: 0 };
+  }
+
+  function current(s) { return s.order[s.cur]; }
+  function done(s, k) { return s.planes[k].every(function (p) { return p === FINISH; }); }
+
+  function canMove(s, k, i, roll) {
+    var p = s.planes[k][i];
+    if (p === FINISH) return false;
+    if (p === HANGAR) return roll === 6 || (s.rules.evenTakeoff && roll % 2 === 0);
+    return true;
+  }
+  function movable(s, roll) {
+    var k = current(s), out = [];
+    for (var i = 0; i < 4; i++) if (canMove(s, k, i, roll)) out.push(i);
+    return out;
+  }
+
+  function nextPlayer(s) {
+    s.sixes = 0; s.roll = null; s.phase = 'roll';
+    var n = s.order.length;
+    for (var step = 1; step <= n; step++) {
+      var j = (s.cur + step) % n;
+      if (s.places.indexOf(s.order[j]) < 0) { s.cur = j; return; }
+    }
+  }
+  function checkFinish(s, k) {
+    if (s.places.indexOf(k) < 0 && done(s, k)) s.places.push(k);
+    var left = s.order.filter(function (c) { return s.places.indexOf(c) < 0; });
+    if (left.length <= 1) { left.forEach(function (c) { s.places.push(c); }); s.phase = 'over'; s.roll = null; return true; }
+    return false;
+  }
+
+  // Roll the dice. Returns {state, event}. event.type: 'move' (pick a plane), 'pass' (no move), 'penalty' (three 6s)
+  function roll(s0, value) {
+    if (s0.phase !== 'roll') throw new Error('not time to roll');
+    var s = clone(s0), k = current(s);
+    s.roll = value; s.msg = null;
+    if (value === 6 && s.rules.sixAgain) s.sixes++; else s.sixes = 0;
+    if (value === 6 && s.rules.sixAgain && s.sixes >= 3 && s.rules.sixPenalty !== 'off') {
+      var sent = [];
+      var onTrack = [];
+      for (var i = 0; i < 4; i++) { var p = s.planes[k][i]; if (p >= TAKEOFF && p < FINISH) onTrack.push(i); }
+      if (s.rules.sixPenalty === 'all') sent = onTrack;
+      else if (onTrack.length) {
+        var best = onTrack[0];
+        onTrack.forEach(function (j) { if (s.planes[k][j] > s.planes[k][best]) best = j; });
+        sent = [best];
+      }
+      sent.forEach(function (j) { s.planes[k][j] = HANGAR; });
+      s.msg = { type: 'penalty', k: k, planes: sent };
+      nextPlayer(s);
+      return { state: s, event: { type: 'penalty', k: k, planes: sent } };
+    }
+    var m = movable(s, value);
+    if (!m.length) {
+      s.msg = { type: 'pass', k: k, roll: value };
+      if (value === 6 && s.rules.sixAgain) { s.roll = null; s.phase = 'roll'; }
+      else nextPlayer(s);
+      return { state: s, event: { type: 'pass', k: k } };
+    }
+    s.phase = 'move';
+    return { state: s, event: { type: 'move', k: k, movable: m } };
+  }
+
+  function opponentsAt(s, k, p) {
+    var key = cellKey(k, p), out = [];
+    if (!key || p < 1 || p > LOOP_END) return out;
+    s.order.forEach(function (o) {
+      if (o === k) return;
+      s.planes[o].forEach(function (q, j) { if (q >= 1 && q <= LOOP_END && cellKey(o, q) === key) out.push([o, j]); });
+    });
+    return out;
+  }
+
+  // Move plane i of the current colour with the rolled value.
+  // Returns {state, trace}; trace is a list of frames for the animation:
+  // {k,i,pos,kind:'step'|'takeoff'|'jump'|'fly'|'bounce'|'home'} and {knock:[[colour,plane],...]}
+  function move(s0, i) {
+    if (s0.phase !== 'move') throw new Error('roll first');
+    var s = clone(s0), k = current(s), r = s.roll, R = s.rules;
+    if (!canMove(s, k, i, r)) throw new Error('that plane cannot move');
+    var trace = [], p = s.planes[k][i];
+    if (p === HANGAR) {
+      s.planes[k][i] = TAKEOFF;
+      trace.push({ k: k, i: i, pos: TAKEOFF, kind: 'takeoff' });
+    } else {
+      var target = p + r;
+      for (var st = 1; st <= r; st++) {
+        var q = p + st;
+        if (q > FINISH) q = R.exactFinish ? FINISH - (q - FINISH) : FINISH;
+        trace.push({ k: k, i: i, pos: q, kind: 'step' });
+        if (!R.exactFinish && q === FINISH) break;
+      }
+      if (target > FINISH) target = R.exactFinish ? FINISH - (target - FINISH) : FINISH;
+      s.planes[k][i] = target;
+      if (target >= 1 && target <= LOOP_END) stop(s, k, i, target, 'land', trace);
+    }
+    var finished = s.planes[k][i] === FINISH;
+    s.moves++;
+    var over = finished ? checkFinish(s, k) : false;
+    if (!over) {
+      var again = r === 6 && R.sixAgain && s.places.indexOf(k) < 0;
+      if (again) { s.phase = 'roll'; s.roll = null; }
+      else nextPlayer(s);
+    }
+    return { state: s, trace: trace };
+  }
+
+  // the plane has come to rest on loop position p; how = 'land' | 'jump' | 'fly' | 'flyNoJump'
+  function stop(s, k, i, p, how, trace) {
+    var R = s.rules, opp = opponentsAt(s, k, p);
+    if (opp.length >= 2 && R.stackBounce) {
+      s.planes[k][i] = HANGAR;
+      trace.push({ k: k, i: i, pos: HANGAR, kind: 'bounce' });
+      return;
+    }
+    if (opp.length) {
+      opp.forEach(function (o) { s.planes[o[0]][o[1]] = HANGAR; });
+      trace.push({ knock: opp, at: p });
+    }
+    if (p === SHORT_FROM && R.shortcut && how !== 'fly' && how !== 'flyNoJump') {
+      var o2 = (k + 2) % 4;
+      if (R.flyKnock && s.planes[o2]) {
+        var hit = [];
+        s.planes[o2].forEach(function (q, j) { if (q === CROSS_POS) hit.push([o2, j]); });
+        if (hit.length) { hit.forEach(function (h) { s.planes[h[0]][h[1]] = HANGAR; }); trace.push({ knock: hit, cross: true }); }
+      }
+      s.planes[k][i] = SHORT_TO;
+      trace.push({ k: k, i: i, pos: SHORT_TO, kind: 'fly' });
+      stop(s, k, i, SHORT_TO, how === 'jump' ? 'flyNoJump' : 'fly', trace);
+      return;
+    }
+    if (R.colorJump && (how === 'land' || how === 'fly') && isOwnColour(k, p) && p + 4 <= LOOP_END) {
+      s.planes[k][i] = p + 4;
+      trace.push({ k: k, i: i, pos: p + 4, kind: 'jump' });
+      stop(s, k, i, p + 4, 'jump', trace);
+    }
+  }
+
+  // every player still has exactly 4 planes, positions valid, no two colours share a loop square
+  function check(s) {
+    var errs = [], seen = {};
+    s.order.forEach(function (k) {
+      var pl = s.planes[k];
+      if (!pl || pl.length !== 4) errs.push('colour ' + k + ' has ' + (pl ? pl.length : 0) + ' planes');
+      (pl || []).forEach(function (p) {
+        if (typeof p !== 'number' || p < HANGAR || p > FINISH || p !== Math.floor(p)) errs.push('bad position ' + p);
+        if (p >= 1 && p <= LOOP_END) {
+          var key = cellKey(k, p);
+          if (seen[key] !== undefined && seen[key] !== k) errs.push('two colours on square ' + key);
+          seen[key] = k;
+        }
+      });
+    });
+    [0, 1, 2, 3].forEach(function (k) { if (s.order.indexOf(k) < 0 && s.planes[k]) errs.push('extra colour ' + k); });
+    return errs;
+  }
+
+  return { HANGAR: HANGAR, TAKEOFF: TAKEOFF, LOOP_END: LOOP_END, HOME_START: HOME_START, FINISH: FINISH,
+    SHORT_FROM: SHORT_FROM, SHORT_TO: SHORT_TO, CROSS_POS: CROSS_POS, TURN_ORDER: TURN_ORDER, DEFAULT_RULES: DEFAULT_RULES,
+    T: T, rot: rot, loopIndex: loopIndex, squareOwner: squareOwner, isOwnColour: isOwnColour, cellOf: cellOf, cellKey: cellKey,
+    newGame: newGame, current: current, done: done, movable: movable, canMove: canMove, roll: roll, move: move, check: check, clone: clone };
+})();
+if (typeof module !== 'undefined') module.exports = AC;
+
+</script>
+<script>
+// 飛行棋 screen: board drawing, dice, taps, animation, voice guide, saving.
+(function () {
+  'use strict';
+  var COL = ['#f2c021', '#2a6fe0', '#25a04a', '#e0343a'];
+  var DARK = ['#a47d00', '#17458f', '#146a2f', '#94161b'];
+  var ZH = ['黃', '藍', '綠', '紅'], EN = ['Yellow', 'Blue', 'Green', 'Red'];
+  var NS = 'http://www.w3.org/2000/svg';
+  var SAVE = 'aeroplane-chess-save-v1', PREFS = 'aeroplane-chess-prefs-v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var svg = $('board');
+  var prefs = { auto: true, sound: true, lang: 'yue', mute: false, colours: [3, 1], names: ['', '', '', ''], rules: {} };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS) || '{}')); } catch (e) {}
+  var savePrefs = function () { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} };
+  var st = null, hist = [], busy = false, flipped = false, timers = [];
+  var saveGame = function () { try { localStorage.setItem(SAVE, JSON.stringify({ st: st, hist: hist.slice(-150), flipped: flipped })); } catch (e) {} };
+  function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  // ---------- geometry ----------
+  function rotPt(x, y, k) { for (var j = 0; j < k; j++) { var t = x; x = 15 - y; y = t; } return [x, y]; }
+  var SLOTS = [[2.05, 2.05], [3.95, 2.05], [2.05, 3.95], [3.95, 3.95]];
+  function slotPt(k, i) { return rotPt(SLOTS[i][0], SLOTS[i][1], k); }
+  function finishPt(k) { return rotPt(6.55, 7.5, k); }
+  function posPt(k, i, p) {
+    if (p === AC.HANGAR) return slotPt(k, i);
+    if (p === AC.FINISH) return finishPt(k);
+    var c = AC.cellOf(k, p); return [c[1] + 0.5, c[0] + 0.5];
+  }
+  function angleTo(a, b) { return Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI; }
+  function heading(k, i, p) {
+    var here = posPt(k, i, p);
+    if (p === AC.HANGAR || p === AC.FINISH) return angleTo(here, [7.5, 7.5]);
+    return angleTo(here, posPt(k, i, p + 1));
+  }
+
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var PLANE_D = 'M0,-.3 L.055,-.09 L.29,.04 L.29,.11 L.055,.05 L.045,.2 L.12,.26 L.12,.31 L0,.275 L-.12,.31 L-.12,.26 L-.045,.2 L-.055,.05 L-.29,.11 L-.29,.04 L-.055,-.09 Z';
+
+  // ---------- static board ----------
+  var layBoard, layLabels, layMarks, layPlanes, layFx;
+  function drawBoard() {
+    svg.innerHTML = '';
+    layBoard = el('g', {}, svg);
+    el('rect', { x: -0.1, y: -0.1, width: 15.2, height: 15.2, rx: 0.45, fill: '#fdf8ec', stroke: '#0b2236', 'stroke-width': 0.08 }, layBoard);
+    for (var k = 0; k < 4; k++) {
+      var a = rotPt(0.15, 0.15, k), b = rotPt(5.85, 5.85, k);
+      var x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]);
+      el('rect', { x: x, y: y, width: 5.7, height: 5.7, rx: 0.45, fill: COL[k], 'fill-opacity': 0.25, stroke: COL[k], 'stroke-width': 0.12 }, layBoard);
+      var c1 = rotPt(1.05, 1.05, k), c2 = rotPt(4.95, 4.95, k);
+      el('rect', { x: Math.min(c1[0], c2[0]), y: Math.min(c1[1], c2[1]), width: 3.9, height: 3.9, rx: 0.4, fill: '#fff', 'fill-opacity': 0.75, stroke: COL[k], 'stroke-width': 0.06 }, layBoard);
+      for (var i = 0; i < 4; i++) { var s = slotPt(k, i); el('circle', { cx: s[0], cy: s[1], r: 0.62, fill: COL[k], 'fill-opacity': 0.18, stroke: COL[k], 'stroke-width': 0.06 }, layBoard); }
+      // take-off square with an arrow to the first loop square
+      var tc = AC.cellOf(k, 0), t0 = [tc[1] + 0.5, tc[0] + 0.5], t1 = posPt(k, 0, 1);
+      el('rect', { x: tc[1] + 0.06, y: tc[0] + 0.06, width: 0.88, height: 0.88, rx: 0.2, fill: COL[k], stroke: '#fff', 'stroke-width': 0.05 }, layBoard);
+      var ar = el('g', { transform: 'translate(' + t0[0] + ',' + t0[1] + ') rotate(' + angleTo(t0, t1) + ')' }, layBoard);
+      el('path', { d: 'M0,-.36 L.22,-.08 L.08,-.08 L.08,.2 L-.08,.2 L-.08,-.08 L-.22,-.08 Z', fill: '#fff' }, ar);
+      el('text', { x: t0[0], y: t0[1] + 0.38, 'font-size': 0.2, 'text-anchor': 'middle', fill: '#fff', 'font-weight': 700 }, layBoard, '起飛');
+    }
+    // loop squares
+    AC.T.forEach(function (rc, idx) {
+      var o = AC.squareOwner(idx);
+      el('rect', { x: rc[1] + 0.06, y: rc[0] + 0.06, width: 0.88, height: 0.88, rx: 0.22, fill: COL[o], stroke: DARK[o], 'stroke-width': 0.04 }, layBoard);
+      el('circle', { cx: rc[1] + 0.5, cy: rc[0] + 0.5, r: 0.13, fill: '#fff', 'fill-opacity': 0.55 }, layBoard);
+    });
+    // home straights
+    for (k = 0; k < 4; k++) {
+      for (var p = AC.HOME_START; p <= 56; p++) {
+        var hc = AC.cellOf(k, p);
+        el('rect', { x: hc[1] + 0.06, y: hc[0] + 0.06, width: 0.88, height: 0.88, rx: 0.22, fill: COL[k], 'fill-opacity': 0.55, stroke: COL[k], 'stroke-width': 0.05 }, layBoard);
+        var g = el('g', { transform: 'translate(' + (hc[1] + 0.5) + ',' + (hc[0] + 0.5) + ') rotate(' + (90 + 90 * k) + ')' }, layBoard);
+        el('path', { d: 'M-.2,.08 L0,-.14 L.2,.08', fill: 'none', stroke: '#fff', 'stroke-width': 0.08, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      }
+      // centre triangle
+      var p1 = rotPt(6, 6, k), p2 = rotPt(6, 9, k);
+      el('polygon', { points: [p1, p2, [7.5, 7.5]].map(function (q) { return q.join(','); }).join(' '), fill: COL[k], stroke: '#fff', 'stroke-width': 0.06 }, layBoard);
+    }
+    // dashed shortcut lines
+    for (k = 0; k < 4; k++) {
+      var f = posPt(k, 0, AC.SHORT_FROM), t = posPt(k, 0, AC.SHORT_TO);
+      el('line', { x1: f[0], y1: f[1], x2: t[0], y2: t[1], stroke: DARK[k], 'stroke-width': 0.11, 'stroke-dasharray': '0.16 0.11', 'stroke-linecap': 'round' }, layBoard);
+      [f, t].forEach(function (q, n) {
+        var gg = el('g', { transform: 'translate(' + q[0] + ',' + q[1] + ') rotate(' + angleTo(q, n ? f : t) + ') scale(1.25)' }, layBoard);
+        el('path', { d: PLANE_D, fill: '#fff', 'fill-opacity': n ? 0.55 : 0.95 }, gg);
+      });
+    }
+    layLabels = el('g', {}, svg); layMarks = el('g', {}, svg); layPlanes = el('g', {}, svg); layFx = el('g', {}, svg);
+  }
+
+  // ---------- planes ----------
+  function planeShape(parent, k, x, y, ang, count, movableI) {
+    var g = el('g', { transform: 'translate(' + x + ',' + y + ')', 'class': 'plane' }, parent);
+    if (movableI != null) {
+      el('circle', { r: 0.5, fill: 'none', stroke: '#fff', 'stroke-width': 0.09, 'class': 'mov' }, g);
+      el('circle', { r: 0.5, fill: 'none', stroke: DARK[k], 'stroke-width': 0.03, 'stroke-dasharray': '0.1 0.08' }, g);
+    }
+    var body = el('g', { transform: 'rotate(' + ang + ')' }, g);
+    el('circle', { r: 0.37, fill: COL[k], stroke: '#fff', 'stroke-width': 0.07 }, body);
+    el('path', { d: PLANE_D, fill: '#fff', transform: 'scale(1.05)' }, body);
+    if (count > 1) {
+      el('circle', { cx: 0.3, cy: -0.3, r: 0.2, fill: '#0b2236', stroke: '#fff', 'stroke-width': 0.04 }, g);
+      el('text', { x: 0.3, y: -0.23, 'font-size': 0.24, 'text-anchor': 'middle', fill: '#fff', 'font-weight': 700 }, g, '×' + count);
+    }
+    if (movableI != null) { var hit = el('circle', { r: 0.62, fill: 'transparent' }, g); g.setAttribute('data-k', k); g.setAttribute('data-i', movableI); g.style.cursor = 'pointer'; }
+    return g;
+  }
+
+  function render(hide) {
+    layPlanes.innerHTML = ''; layLabels.innerHTML = '';
+    var cur = st.phase === 'over' ? -1 : AC.current(st);
+    var mov = (st.phase === 'move' && !busy) ? AC.movable(st, st.roll) : [];
+    st.order.forEach(function (k) {
+      var hc0 = rotPt(3, 3, k), lp = [hc0[0], hc0[1] < 7.5 ? 0.62 : 14.62];
+      var place = st.places.indexOf(k);
+      var label = (st.names[k] || ZH[k] + ' ' + EN[k]) + (place >= 0 ? '  🏅' + (place + 1) : '');
+      el('text', { x: lp[0], y: lp[1] + 0.13, 'font-size': 0.42, 'text-anchor': 'middle', fill: DARK[k], 'font-weight': k === cur ? 800 : 500 }, layLabels, (k === cur ? '▶ ' : '') + label);
+      var groups = {}, fin = 0;
+      st.planes[k].forEach(function (p, i) {
+        if (hide && hide[0] === k && hide[1] === i) return;
+        if (p === AC.HANGAR) { var s = slotPt(k, i); planeShape(layPlanes, k, s[0], s[1], heading(k, i, p), 1, k === cur && mov.indexOf(i) >= 0 ? i : null); }
+        else if (p === AC.FINISH) fin++;
+        else (groups[p] = groups[p] || []).push(i);
+      });
+      Object.keys(groups).forEach(function (pk) {
+        var p = +pk, list = groups[p], pt = posPt(k, list[0], p);
+        var mi = null; if (k === cur) list.forEach(function (i) { if (mi == null && mov.indexOf(i) >= 0) mi = i; });
+        planeShape(layPlanes, k, pt[0], pt[1], heading(k, list[0], p), list.length, mi);
+      });
+      if (fin) { var fp = finishPt(k); planeShape(layPlanes, k, fp[0], fp[1], 0, fin, null); }
+    });
+    renderPanels();
+  }
+
+  // ---------- panels ----------
+  function setDice(v) { ['diceA', 'diceB'].forEach(function (id) { var d = $(id); d.className = d.className.replace(/\bf\d\b/g, '').trim() + ' f' + v; }); }
+  function renderPanels() {
+    var over = st.phase === 'over', k = over ? null : AC.current(st);
+    var who = k == null ? '🏁 完場 <span class="en">Game over</span>' :
+      '<span class="sw" style="--c:' + COL[k] + '"></span>' + esc(st.names[k] || ZH[k] + '色') + ' <span class="en">' + (st.names[k] ? '' : EN[k]) + '</span>' +
+      (st.phase === 'roll' ? ' · 擲骰 <span class="en">Roll</span>' : ' · 揀飛機 <span class="en">Pick a plane</span>');
+    $('turnA').innerHTML = who; $('turnB').innerHTML = who;
+    ['diceA', 'diceB'].forEach(function (id) {
+      var d = $(id); d.style.setProperty('--c', k == null ? '#999' : COL[k]);
+      d.classList.toggle('ready', !over && !busy && st.phase === 'roll');
+      d.classList.toggle('off', over || st.phase !== 'roll');
+    });
+    if (st.roll) setDice(st.roll);
+    var m = msgText();
+    $('msgA').innerHTML = m; $('msgB').innerHTML = m;
+    $('places').innerHTML = st.places.map(function (c, n) { return '<span>' + ['🥇', '🥈', '🥉', '4.'][n] + '<span class="sw" style="--c:' + COL[c] + '"></span>' + esc(st.names[c] || ZH[c]) + '</span>'; }).join('');
+    $('undo').disabled = !hist.length || busy;
+    $('mute').innerHTML = prefs.mute || prefs.lang === 'off' ? '🔇 靜音<small>Voice off</small>' : '🔊 語音<small>Voice on</small>';
+  }
+  var lastMsg = '';
+  function msgText() {
+    if (st.phase === 'move') return '擲到 ' + st.roll + ' 點，撳一架閃緊嘅飛機 <span class="en">Rolled ' + st.roll + '. Tap a flashing plane.</span>';
+    return lastMsg;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var toastT;
+  function toast(zh, en) {
+    var t = $('toast'); t.innerHTML = esc(zh) + (en ? '<small>' + esc(en) + '</small>' : ''); t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 1600);
+  }
+
+  // ---------- sound effects ----------
+  var actx = null;
+  function tone(f, d, type, vol) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f; g.gain.value = vol || 0.06;
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+    } catch (e) {}
+  }
+
+  // ---------- voice guide (Cantonese / English) ----------
+  var LINES = {
+    roll1: ['一點', 'One'], roll2: ['兩點', 'Two'], roll3: ['三點', 'Three'], roll4: ['四點', 'Four'], roll5: ['五點', 'Five'], roll6: ['六點', 'Six'],
+    takeoff: ['起飛！', 'Take off!'], again: ['擲到六，再擲多次', 'A six, roll again'],
+    jump: ['同色跳格，跳多四格', 'Your colour, jump four'], fly: ['飛越捷徑！', 'Shortcut flight!'],
+    knock: ['撞到敵機，返機場！', 'Knocked back to the hangar!'], flyknock: ['飛過虛線，擊落敵機！', 'Shot down under the dashed line!'],
+    bounce: ['撞正疊機，自己彈返機場', 'Hit a stack, bounced back home'],
+    penalty: ['連續三次六點，返機場', 'Three sixes in a row, back to the hangar'],
+    pass: ['冇飛機可以行', 'No plane can move'], needTakeoff: ['擲雙數先可以起飛', 'Roll an even number to take off'], need6: ['擲六先可以起飛', 'Roll a six to take off'],
+    home: ['一架飛機到咗終點', 'A plane is home'], overshoot: ['多咗，反彈返轉頭', 'Too far, bounce back'],
+    gameover: ['遊戲完結', 'Game over'], pick: ['撳一架閃緊嘅飛機', 'Tap a flashing plane'],
+    intro: ['飛行棋玩法。輪流擲骰。擲到雙數，可以將一架飛機由機場推去起飛點；擲到六點仲可以再擲多次，但連續三次六點就要罰返機場。踩中自己顏色嘅格，可以向前跳四格。踩中自己顏色嘅虛線格，就飛過對面，再跳四格。停喺敵機嗰格，就將佢撞返機場。同色飛機可以疊埋，單機撞敵方疊機，會自己彈返機場。最後要擲啱點數先入到終點，多咗就反彈。四架飛機最快全部返到終點就贏。',
+      'How to play aeroplane chess. Take turns to roll the dice. An even roll moves a plane from the hangar to the take-off square. A six rolls again, but three sixes in a row sends a plane back to the hangar. Land on your own colour and jump four squares. Land on your dashed shortcut and fly across, then jump four. Land on an opponent and send it back to its hangar. Your own planes can stack. A single plane that hits an opponent stack bounces back home. You need the exact roll to finish; extra steps bounce back. First to bring all four planes home wins.']
+  };
+  for (var c = 0; c < 4; c++) {
+    LINES['turn' + c] = ['輪到' + ZH[c] + '色', EN[c] + "'s turn"];
+    LINES['fin' + c] = [ZH[c] + '色四架飛機全部到終點！', 'All ' + EN[c] + ' planes are home!'];
+  }
+  ['第一名', '第二名', '第三名', '第四名'].forEach(function (z, n) { LINES['place' + (n + 1)] = [z, ['First place', 'Second place', 'Third place', 'Fourth place'][n]]; });
+  var clips = null; // optional recorded clips: voice/manifest.json {"yue":{"key":"file.mp3"},"en":{...}}
+  var clipAudio = null, clipQueue = [];
+  function voiceLangs() { if (prefs.mute || prefs.lang === 'off') return []; return prefs.lang === 'both' ? ['yue', 'en'] : [prefs.lang === 'en' ? 'en' : 'yue']; }
+  var voices = [];
+  function loadVoices() { try { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (e) { voices = []; } }
+  if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function pickVoice(lang) {
+    var re = lang === 'yue' ? [/zh[-_]HK/i, /yue/i] : [/en[-_]GB/i, /en[-_]AU/i, /en[-_]US/i, /^en/i];
+    for (var r = 0; r < re.length; r++) { var v = voices.filter(function (x) { return re[r].test(x.lang); }); if (v.length) return v.filter(function (x) { return /premium|enhanced|neural/i.test(x.name); })[0] || v[0]; }
+    return null;
+  }
+  function stopVoice() {
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    clipQueue = []; if (clipAudio) { try { clipAudio.pause(); } catch (e) {} }
+  }
+  function say(keys) {
+    keys = keys.filter(function (k) { return LINES[k]; });
+    if (!keys.length) return;
+    voiceLangs().forEach(function (lang) {
+      var li = lang === 'yue' ? 0 : 1;
+      if (clips && clips[lang] && keys.every(function (k) { return clips[lang][k]; })) {
+        keys.forEach(function (k) { clipQueue.push('voice/' + clips[lang][k]); }); playClips(); return;
+      }
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+      var u = new SpeechSynthesisUtterance(keys.map(function (k) { return LINES[k][li]; }).join(lang === 'yue' ? '，' : '. '));
+      u.lang = lang === 'yue' ? 'zh-HK' : 'en-GB';
+      var v = pickVoice(lang); if (v) u.voice = v;
+      u.rate = lang === 'yue' ? 1.0 : 1.0;
+      try { speechSynthesis.speak(u); } catch (e) {}
+    });
+  }
+  function playClips() {
+    if (!clipAudio) clipAudio = new Audio();
+    if (!clipAudio.paused && !clipAudio.ended) return;
+    var next = clipQueue.shift(); if (!next) return;
+    clipAudio.src = next; clipAudio.onended = playClips; clipAudio.play().catch(function () { clipQueue = []; });
+  }
+  var unlocked = false;
+  function unlockAudio() {
+    if (unlocked) return; unlocked = true;
+    try { if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.resume) actx.resume(); } catch (e) {}
+  }
+  try { fetch('voice/manifest.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { clips = j; }).catch(function () {}); } catch (e) {}
+
+  // ---------- game flow ----------
+  function randomDie() {
+    if (window.__nextRoll) { var v = window.__nextRoll; window.__nextRoll = 0; return v; }
+    var a = new Uint32Array(1);
+    do { crypto.getRandomValues(a); } while (a[0] >= 4294967292); // 4294967292 = 6 * 715827882
+    return 1 + (a[0] % 6);
+  }
+  function rollDice() {
+    if (busy || !st || st.phase !== 'roll') return;
+    unlockAudio(); stopVoice(); clearTimers();
+    busy = true;
+    hist.push(AC.clone(st)); if (hist.length > 300) hist.shift();
+    var value = randomDie();
+    ['diceA', 'diceB'].forEach(function (id) { $(id).classList.add('rolling'); $(id).classList.remove('ready'); });
+    var n = 0, spin = setInterval(function () { setDice(1 + (n++ % 6)); tone(420 + 60 * (n % 3), 0.04, 'square', 0.025); }, 70);
+    later(function () {
+      clearInterval(spin);
+      ['diceA', 'diceB'].forEach(function (id) { $(id).classList.remove('rolling'); });
+      setDice(value);
+      var k = AC.current(st), res = AC.roll(st, value);
+      st = res.state;
+      var ev = res.event, keys = ['roll' + value];
+      if (ev.type === 'move') {
+        lastMsg = '';
+        busy = false; render(); saveGame();
+        var spots = {}; ev.movable.forEach(function (i) { spots[st.planes[k][i]] = i; });
+        var only = Object.keys(spots);
+        if (prefs.auto && only.length === 1) { say(keys); later(function () { if (st.phase === 'move' && !busy) doMove(ev.movable[0]); }, 650); }
+        else say(keys.concat(hist.length < 6 ? ['pick'] : []));
+        return;
+      }
+      if (ev.type === 'pass') {
+        var takeKey = st.rules.evenTakeoff ? 'needTakeoff' : 'need6';
+        var allHome = st.planes[k].every(function (p) { return p === AC.HANGAR || p === AC.FINISH; });
+        lastMsg = '擲到 ' + value + ' 點，' + (allHome ? (st.rules.evenTakeoff ? '要雙數先起飛' : '要 6 點先起飛') : '冇飛機可以行') +
+          ' <span class="en">Rolled ' + value + '. ' + (allHome ? (st.rules.evenTakeoff ? 'Even roll needed to take off.' : 'A 6 is needed to take off.') : 'No plane can move.') + '</span>';
+        keys.push(allHome ? takeKey : 'pass');
+        toast('擲到 ' + value + ' 點', allHome ? (st.rules.evenTakeoff ? '要雙數先起飛 · Even roll to take off' : '要 6 點先起飛 · Need a 6') : '冇得行 · No move');
+      } else if (ev.type === 'penalty') {
+        lastMsg = '三次 6 點！' + (ev.planes.length ? '罰返機場' : '冇飛機要罰') + ' <span class="en">Three 6s! ' + (ev.planes.length ? 'Back to the hangar.' : 'Nothing to send back.') + '</span>';
+        keys.push('penalty'); toast('三次 6 點！', 'Three sixes! Back to the hangar'); tone(180, 0.4, 'sawtooth', 0.05);
+      }
+      if (st.phase === 'roll' && AC.current(st) === k) keys.push('again'); else if (st.phase !== 'over') keys.push('turn' + AC.current(st));
+      say(keys);
+      later(function () { busy = false; render(); saveGame(); }, 450);
+      render();
+    }, 620);
+  }
+
+  var DUR = { step: 170, takeoff: 380, jump: 340, fly: 650, bounce: 650 };
+  function doMove(i) {
+    if (busy || !st || st.phase !== 'move') return;
+    unlockAudio(); clearTimers();
+    busy = true;
+    var old = st, k = AC.current(st), res = AC.move(st, i);
+    var errs = AC.check(res.state);
+    if (errs.length) { console.error('state check failed', errs); toast('出錯，已取消呢步', 'Something went wrong, move cancelled'); busy = false; render(); return; }
+    var start = posPt(k, i, old.planes[k][i]);
+    // build the animation path
+    var segs = [], prev = start, voiceAt = [];
+    res.trace.forEach(function (f) {
+      if (f.knock) { voiceAt.push({ seg: segs.length, key: f.cross ? 'flyknock' : 'knock', knock: f.knock }); return; }
+      var to = posPt(f.k, f.i, f.pos);
+      segs.push({ from: prev, to: to, kind: f.kind, pos: f.pos });
+      if (f.kind === 'jump' || f.kind === 'fly' || f.kind === 'bounce' || f.kind === 'takeoff') voiceAt.push({ seg: segs.length - 1, key: f.kind });
+      prev = to;
+    });
+    render([k, i]);
+    var mover = planeShape(layFx, k, start[0], start[1], heading(k, i, old.planes[k][i]), 1, null);
+    var body = mover.firstChild;
+    var n = 0;
+    function nextSeg() {
+      voiceAt.forEach(function (v) {
+        if (v.seg !== n) return;
+        if (v.key !== 'takeoff') say([v.key]); else tone(660, 0.18, 'triangle', 0.06);
+        if (v.knock) { tone(160, 0.35, 'sawtooth', 0.06); v.knock.forEach(function (o) { flash(o[0], old.planes[o[0]][o[1]]); }); }
+      });
+      if (n >= segs.length) return finish();
+      var sg = segs[n++], d = DUR[sg.kind] || 170, t0 = null;
+      body.setAttribute('transform', 'rotate(' + (Math.abs(sg.to[0] - sg.from[0]) + Math.abs(sg.to[1] - sg.from[1]) > 0.01 ? angleTo(sg.from, sg.to) : 0) + ')');
+      if (sg.kind === 'step') tone(520 + (n % 4) * 40, 0.05, 'sine', 0.04);
+      if (sg.kind === 'fly') tone(880, 0.5, 'triangle', 0.04);
+      function frame(ts) {
+        if (t0 == null) t0 = ts;
+        var u = Math.min(1, (ts - t0) / d), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        var x = sg.from[0] + (sg.to[0] - sg.from[0]) * e, y = sg.from[1] + (sg.to[1] - sg.from[1]) * e;
+        var lift = (sg.kind === 'jump' || sg.kind === 'fly' || sg.kind === 'takeoff') ? 1 + 0.35 * Math.sin(Math.PI * u) : 1;
+        mover.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + lift + ')');
+        if (u < 1) requestAnimationFrame(frame); else later(nextSeg, sg.kind === 'step' ? 10 : 90);
+      }
+      requestAnimationFrame(frame);
+    }
+    function finish() {
+      layFx.innerHTML = '';
+      var before = old.places.length;
+      st = res.state;
+      var keys = [], last = res.trace.filter(function (f) { return f.kind; }).pop();
+      var steps = res.trace.filter(function (f) { return f.kind === 'step'; });
+      if (steps.length > 1 && steps[steps.length - 1].pos < steps[steps.length - 2].pos) keys.push('overshoot');
+      if (last && last.pos === AC.FINISH) { keys.push('home'); tone(990, 0.25, 'triangle', 0.06); }
+      lastMsg = '';
+      if (st.places.length > before) {
+        st.places.slice(before).forEach(function (c, j) {
+          if (j === 0 || st.phase !== 'over') { keys.push('fin' + c); keys.push('place' + (before + j + 1)); }
+        });
+        toast(esc(st.names[k] || ZH[k] + '色') + ' 第 ' + (before + 1) + ' 名！', (st.names[k] || EN[k]) + ' finishes #' + (before + 1));
+      }
+      if (st.phase === 'over') keys.push('gameover');
+      else if (AC.current(st) === k && st.phase === 'roll') { keys.push('again'); lastMsg = '擲到 6，再擲多次 <span class="en">A 6, roll again</span>'; }
+      else keys.push('turn' + AC.current(st));
+      say(keys);
+      busy = false; render(); saveGame();
+      if (st.phase === 'over') later(showResults, 1200);
+    }
+    nextSeg();
+  }
+  function flash(k, p) {
+    if (p < 1 || p > 56) return;
+    var pt = posPt(k, 0, p), c = el('circle', { cx: pt[0], cy: pt[1], r: 0.3, fill: 'none', stroke: '#ff2a2a', 'stroke-width': 0.14 }, layFx);
+    var t0 = null; (function grow(ts) { if (t0 == null) t0 = ts; var u = Math.min(1, (ts - t0) / 500); c.setAttribute('r', 0.3 + 0.5 * u); c.setAttribute('stroke-opacity', 1 - u); if (u < 1 && c.parentNode) requestAnimationFrame(grow); })(performance.now());
+  }
+
+  function onBoardTap(e) {
+    var g = e.target.closest ? e.target.closest('[data-i]') : null;
+    if (!g || busy || !st || st.phase !== 'move') return;
+    var k = +g.getAttribute('data-k'), i = +g.getAttribute('data-i');
+    if (k !== AC.current(st) || AC.movable(st, st.roll).indexOf(i) < 0) return;
+    e.preventDefault();
+    doMove(i);
+  }
+
+  function undo() {
+    if (busy || !hist.length) return;
+    clearTimers(); stopVoice(); layFx.innerHTML = '';
+    st = hist.pop(); lastMsg = '已復原 <span class="en">Undone</span>';
+    render(); saveGame();
+  }
+
+  // ---------- dialogs ----------
+  var RULE_UI = [
+    { key: 'evenTakeoff', zh: '擲雙數（2、4、6）都可以起飛', en: 'An even roll (2, 4, 6) takes off. Off: only a 6.' },
+    { key: 'sixAgain', zh: '擲到 6 點可以再擲多次', en: 'A 6 rolls again.' },
+    { key: 'sixPenalty', zh: '連續三次 6 點罰返機場', en: 'Three 6s in a row go back to the hangar.', options: [['front', '最前嗰架 · Front plane'], ['all', '跑道上全部 · All planes on the track'], ['off', '唔罰 · No penalty']] },
+    { key: 'colorJump', zh: '踩中自己顏色嘅格，向前跳 4 格', en: 'Land on your own colour: jump 4 more squares.' },
+    { key: 'shortcut', zh: '踩中自己顏色嘅虛線格，飛去對面再跳 4 格（靠跳格先到，就只飛唔再跳）', en: 'Land on your dashed shortcut: fly across, then jump 4. Got there by a jump: fly only.' },
+    { key: 'flyKnock', zh: '飛越虛線時，擊落路徑上嘅敵機', en: 'Flying knocks out planes under the dashed line.' },
+    { key: 'stackBounce', zh: '單機撞敵方疊機（雙機／三機），自己彈返機場', en: 'A single plane landing on an opponent stack bounces back home. Off: the stack is knocked out.' },
+    { key: 'exactFinish', zh: '要啱啱好點數先入終點，多咗就反彈', en: 'Exact roll to finish; extra steps bounce back. Off: any roll that reaches finishes.' }
+  ];
+  var ORDER_UI = [3, 0, 1, 2];
+  function buildSetup() {
+    var pl = $('players'); pl.innerHTML = '';
+    ORDER_UI.forEach(function (k) {
+      var on = prefs.colours.indexOf(k) >= 0;
+      var lab = document.createElement('label'); lab.className = 'pl' + (on ? ' on' : ''); lab.style.setProperty('--c', COL[k]);
+      lab.innerHTML = '<input type="checkbox" data-col="' + k + '"' + (on ? ' checked' : '') + '><b style="color:' + DARK[k] + '">' + ZH[k] + '</b>' +
+        '<input type="text" maxlength="12" data-name="' + k + '" placeholder="' + ZH[k] + '色 ' + EN[k] + '" value="' + esc(prefs.names[k] || '') + '">';
+      lab.querySelector('input[type=checkbox]').addEventListener('change', function (e) { lab.classList.toggle('on', e.target.checked); });
+      pl.appendChild(lab);
+    });
+    var ro = $('ruleOpts'); ro.innerHTML = '';
+    var R = Object.assign({}, AC.DEFAULT_RULES, prefs.rules || {});
+    RULE_UI.forEach(function (r) {
+      var lab = document.createElement('label'); lab.className = 'opt';
+      if (r.options) {
+        lab.innerHTML = '<span>' + r.zh + '<small>' + r.en + '</small><select data-rule="' + r.key + '">' +
+          r.options.map(function (o) { return '<option value="' + o[0] + '"' + (R[r.key] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></span>';
+      } else lab.innerHTML = '<input type="checkbox" data-rule="' + r.key + '"' + (R[r.key] ? ' checked' : '') + '><span>' + r.zh + '<small>' + r.en + '</small></span>';
+      ro.appendChild(lab);
+    });
+    $('optAuto').checked = !!prefs.auto; $('optSound').checked = !!prefs.sound;
+    $('optLang').value = prefs.lang || 'yue';
+    $('resume').style.display = st && st.phase !== 'over' ? '' : 'none';
+    $('setupErr').textContent = '';
+  }
+  function readSetup() {
+    var cols = [], names = ['', '', '', ''], rules = {};
+    document.querySelectorAll('[data-col]').forEach(function (cb) { if (cb.checked) cols.push(+cb.getAttribute('data-col')); });
+    document.querySelectorAll('[data-name]').forEach(function (t) { names[+t.getAttribute('data-name')] = t.value.trim(); });
+    document.querySelectorAll('[data-rule]').forEach(function (x) { rules[x.getAttribute('data-rule')] = x.tagName === 'SELECT' ? x.value : x.checked; });
+    prefs.auto = $('optAuto').checked; prefs.sound = $('optSound').checked; prefs.lang = $('optLang').value;
+    return { cols: cols, names: names, rules: rules };
+  }
+  function startGame(cols, names, rules) {
+    clearTimers(); stopVoice();
+    st = AC.newGame(cols, names, rules); hist = []; lastMsg = ''; busy = false;
+    render(); saveGame();
+    say(['turn' + AC.current(st)]);
+  }
+  function showSetup() { buildSetup(); if (!$('setup').open) $('setup').showModal(); }
+  function buildRules() {
+    var R = st ? st.rules : AC.DEFAULT_RULES;
+    var items = [
+      ['輪流擲骰：撳閃緊嘅骰仔。', 'Take turns: tap the bouncing dice.'],
+      [R.evenTakeoff ? '擲雙數（2、4、6）可以將一架飛機由機場推去起飛點。' : '擲 6 點先可以將一架飛機由機場推去起飛點。', R.evenTakeoff ? 'An even roll (2, 4, 6) moves a plane from the hangar to the take-off square.' : 'A 6 moves a plane from the hangar to the take-off square.'],
+      ['撳一架閃緊嘅飛機就行，依住自己顏色嘅路線順時針飛一圈，再入自己顏色嘅直路去中間終點。', 'Tap a flashing plane to move it. Planes fly clockwise round the board, then up their own coloured path to the centre.']
+    ];
+    if (R.sixAgain) items.push(['擲到 6 點可以再擲。' + (R.sixPenalty === 'off' ? '' : '連續三次 6 點，' + (R.sixPenalty === 'all' ? '跑道上全部飛機' : '最前嗰架飛機') + '返機場。'), 'A 6 rolls again.' + (R.sixPenalty === 'off' ? '' : ' Three 6s in a row send ' + (R.sixPenalty === 'all' ? 'all your planes on the track' : 'your front plane') + ' back to the hangar.')]);
+    if (R.colorJump) items.push(['踩中自己顏色嘅格，向前跳 4 格去下一個同色格。', 'Land on your own colour: jump 4 to the next square of your colour.']);
+    if (R.shortcut) items.push(['踩中自己顏色有虛線同飛機標記嘅格，就飛過去虛線另一頭，再跳 4 格；如果係靠跳格先到，就只飛唔再跳。' + (R.flyKnock ? '飛過嗰陣，虛線下面嘅敵機會被擊落。' : ''), 'Land on your dashed shortcut square (plane mark): fly to the other end, then jump 4. If you got there by a jump, fly only.' + (R.flyKnock ? ' Planes under the dashed line are shot down.' : '')]);
+    items.push(['停喺敵機嗰格，就將佢撞返機場。同色飛機可以疊埋（雙機、三機）。' + (R.stackBounce ? '單機撞敵方疊機，自己彈返機場。' : '撞到敵方疊機，成疊返機場。'), 'Land on an opponent to send it back to its hangar. Your own planes can stack.' + (R.stackBounce ? ' A single plane hitting an opponent stack bounces back home.' : ' Landing on an opponent stack sends the whole stack home.')]);
+    items.push([R.exactFinish ? '入終點要啱啱好點數，多咗就由終點反彈返轉頭。' : '夠點數就入終點。', R.exactFinish ? 'You need the exact roll to finish; extra steps bounce back.' : 'Any roll that reaches the centre finishes.']);
+    items.push(['最快四架飛機全部到終點就贏；3 至 4 人會繼續玩到排晒名次。', 'First to bring all four planes home wins. With 3 or 4 players, play on for places.']);
+    items.push(['↶ 復原可以返轉頭；⟲ 轉向將棋盤轉 180 度俾對面嘅人睇。每一步都會自動儲存。', '↶ Undo goes back; ⟲ Flip turns the board round for the player opposite. Every move is saved by itself.']);
+    $('rulesList').innerHTML = items.map(function (t) { return '<li>' + t[0] + '<span class="en">' + t[1] + '</span></li>'; }).join('');
+  }
+  function showResults() {
+    $('resultList').innerHTML = st.places.map(function (c, n) { return '<li>' + ['🥇', '🥈', '🥉', '4.'][n] + ' <span class="sw" style="--c:' + COL[c] + '"></span> ' + esc(st.names[c] || ZH[c] + '色 ' + EN[c]) + '</li>'; }).join('');
+    $('moveCount').textContent = st.moves;
+    if (!$('results').open) $('results').showModal();
+  }
+
+  // ---------- wiring ----------
+  drawBoard();
+  svg.addEventListener('pointerdown', onBoardTap);
+  $('diceA').addEventListener('click', rollDice); $('diceB').addEventListener('click', rollDice);
+  $('undo').addEventListener('click', undo);
+  $('flip').addEventListener('click', function () { flipped = !flipped; svg.classList.toggle('flipped', flipped); saveGame(); });
+  $('mute').addEventListener('click', function () {
+    unlockAudio();
+    if (prefs.lang === 'off') { prefs.lang = 'yue'; prefs.mute = false; } else prefs.mute = !prefs.mute;
+    if (prefs.mute) stopVoice(); else say(st && st.phase !== 'over' ? ['turn' + AC.current(st)] : []);
+    savePrefs(); renderPanels();
+  });
+  $('rulesBtn').addEventListener('click', function () { buildRules(); $('rules').showModal(); });
+  $('readRules').addEventListener('click', function () { unlockAudio(); stopVoice(); say(['intro']); });
+  $('menuBtn').addEventListener('click', showSetup);
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { stopVoice(); b.closest('dialog').close(); }); });
+  $('resume').addEventListener('click', function () { readSetup(); savePrefs(); $('setup').close(); render(); });
+  $('start').addEventListener('click', function () {
+    unlockAudio();
+    var s = readSetup();
+    if (s.cols.length < 2) { $('setupErr').textContent = '最少揀兩種顏色 · Pick at least 2 colours'; return; }
+    prefs.colours = s.cols; prefs.names = s.names; prefs.rules = s.rules; savePrefs();
+    $('setup').close(); startGame(s.cols, s.names, s.rules);
+  });
+  $('again').addEventListener('click', function () { unlockAudio(); $('results').close(); startGame(st.order.slice(), st.names.slice(), st.rules); });
+  $('newSetup').addEventListener('click', function () { $('results').close(); showSetup(); });
+  $('viewBoard').addEventListener('click', function () { $('results').close(); });
+  $('setup').addEventListener('cancel', function (e) { if (!st) e.preventDefault(); });
+
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) {}
+  if (saved && saved.st && saved.st.v === 1 && Array.isArray(saved.st.order) && !AC.check(saved.st).length) {
+    st = saved.st; hist = Array.isArray(saved.hist) ? saved.hist.filter(function (h) { return h && h.v === 1 && !AC.check(h).length; }) : [];
+    flipped = !!saved.flipped; svg.classList.toggle('flipped', flipped);
+    if (st.phase === 'over') { render(); } else render();
+  } else {
+    st = AC.newGame(prefs.colours.length >= 2 ? prefs.colours : [3, 1], prefs.names, prefs.rules); render(); showSetup();
+  }
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  // test hook
+  window.__game = { state: function () { return st; }, roll: rollDice, move: doMove, busy: function () { return busy; }, lines: LINES, say: say };
+})();
+
+</script>
+</body>
+</html>
