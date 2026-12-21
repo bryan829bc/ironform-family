@@ -49,7 +49,7 @@ button.on { outline:3px solid var(--gold); }
 .pl.dead { opacity:.4; text-decoration:line-through; }
 .pl .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pl .st { color:var(--muted); font-size:13px; white-space:nowrap; }
-.dot { width:18px; height:18px; border-radius:50%; flex:none; border:2px solid #fff8; }
+.dot { display:inline-block; vertical-align:-3px; width:18px; height:18px; border-radius:50%; flex:none; border:2px solid #fff8; }
 #phase { background:#0003; border-radius:12px; padding:10px; }
 #phase .h { font-size:19px; font-weight:700; display:flex; align-items:center; gap:8px; }
 #phase .tip { font-size:15px; margin-top:6px; line-height:1.35; }
@@ -114,11 +114,10 @@ input[type=range] { width:100%; height:44px; }
   #mapWrap { aspect-ratio:12/7; max-height:62dvh; width:100%; }
   #panel { border-left:none; border-top:1px solid #000a; display:grid; grid-template-columns:1fr 1fr; align-content:start; }
   #panel > * { min-width:0; }
-  #players, #log { grid-column:1; } #phase, #battle, #actions { grid-column:2; }
-  #log { max-height:110px; }
-  #battle.show { grid-row:span 2; }
+  #players { grid-column:1; grid-row:1; } #battle { grid-column:1; grid-row:2; } #log { grid-column:1; grid-row:3; max-height:120px; }
+  #phase { grid-column:2; grid-row:1; } #actions { grid-column:2; grid-row:2; align-self:start; } #warn { grid-column:2; grid-row:3; }
 }
-@media (max-width:560px) { #panel { grid-template-columns:1fr; } #players, #log, #phase, #battle, #actions { grid-column:1; } }
+@media (max-width:560px) { #panel { grid-template-columns:1fr; } #panel > * { grid-column:1 !important; grid-row:auto !important; } }
 </style>
 </head>
 <body>
@@ -141,7 +140,7 @@ input[type=range] { width:100%; height:44px; }
     <div id="phase"></div>
     <div id="battle">
       <div id="vs"></div>
-      <div class="row"><span class="lbl">攻方骰 Dice</span><span class="row" id="diceN"></span></div>
+      <div class="row" id="diceRow"><span class="lbl">攻方骰 Dice</span><span class="row" id="diceN"></span></div>
       <div id="dice"></div>
       <div class="row grow"><button class="red" id="bRoll">🎲 擲骰 Roll</button><button id="bBlitz">⚡ 一直攻 Attack until done</button></div>
       <button id="bCancel" class="small">✕ 取消 Cancel</button>
@@ -801,7 +800,11 @@ if (typeof module !== 'undefined') module.exports = WC;
     if (!ev) return;
     var battles = ev.filter(function (e) { return e.t === 'battle'; });
     lastRoll = battles[battles.length - 1] || null;
-    if (lastRoll) lastRoll.blitz = blitz ? battles.length : 0;
+    if (lastRoll) {
+      lastRoll.blitz = blitz ? battles.length : 0;
+      lastRoll.tal = battles.reduce(function (t, b) { return t + b.al; }, 0);
+      lastRoll.tdl = battles.reduce(function (t, b) { return t + b.dl; }, 0);
+    }
     if (st.phase === 'attack' && (!WC.canAttack(st, a, d))) { tgt = null; if (st.armies[a] < 2) sel = null; }
     if (st.phase === 'movein') openMove('movein');
     render();
@@ -900,7 +903,7 @@ if (typeof module !== 'undefined') module.exports = WC;
       $('#diceN').innerHTML = '';
       $('#dice').innerHTML = diceHtml(lastRoll);
     } else bt.classList.remove('show');
-    $('#bRoll').style.display = $('#bBlitz').style.display = (tgt !== null) ? '' : 'none';
+    $('#bRoll').style.display = $('#bBlitz').style.display = $('#diceRow').style.display = (tgt !== null) ? '' : 'none';
     // action buttons
     var a = [], hand = st.players[st.cur].cards.length;
     if (st.phase === 'reinforce') {
@@ -933,7 +936,7 @@ if (typeof module !== 'undefined') module.exports = WC;
     function dset(arr, cls, lostIdx) { return '<div class="dset">' + arr.map(function (v, i) { return '<div class="die ' + cls + (lostIdx(i) ? ' lost' : '') + '">' + v + '</div>'; }).join('') + '</div>'; }
     var aLost = function (i) { return i < n && b.da[i] <= b.dd[i]; }, dLost = function (i) { return i < n && b.da[i] > b.dd[i]; };
     return dset(b.da, 'a', aLost) + '<span>對</span>' + dset(b.dd, 'd', dLost) +
-      '<span class="lbl">−' + b.al + ' / −' + b.dl + (b.blitz > 1 ? ' · ' + b.blitz + ' 輪 rolls' : '') + '</span>';
+      '<span class="lbl">' + (b.blitz > 1 ? b.blitz + ' 輪合共 in ' + b.blitz + ' rolls: 攻方 −' + b.tal + '，守方 −' + b.tdl : '攻方 −' + b.al + '，守方 −' + b.dl) + '</span>';
   }
   function bindActions() {
     document.querySelectorAll('[data-amt]').forEach(function (b) { b.onclick = function () { var v = b.getAttribute('data-amt'); prefs.amount = v === 'all' ? 'all' : +v; savePrefs(); render(); }; });
