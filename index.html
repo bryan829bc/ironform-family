@@ -779,6 +779,7 @@ html.t33-lock .install-bar,html.t33-lock .mobile-log-fab,html.t33-lock .toast{di
 .t33-fix{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;padding:14px 20px;border-radius:14px;border:1px solid #ffffff55;background:#000000b0;color:#fff;font-size:17px;font-weight:600;}
 .t33-fix.on{display:block;}
 .if-ver{font-size:10px;opacity:.55;margin-left:8px;}
+.t33-chip.t33-up{background:#e7f8ef;color:#0f7a45;border-color:#bfe9d2;}
 .if-ver-home{display:block;text-align:center;font-size:12px;opacity:.6;margin:18px 0 4px;}
 
 </style>
@@ -4032,7 +4033,7 @@ const FLOOR=new Set(['l3','h_slbridge','c3','c5','b5','m_deadbug','h_sidelr','h_
 const now=()=>performance.now();
 const DBG=(()=>{try{return localStorage.getItem('if33_dbg')==='1';}catch(e){return false;}})();
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const APP_VER='v34-2';window.IRONFORM_VER=APP_VER;
+const APP_VER='v34-3';window.IRONFORM_VER=APP_VER;
 
 /* ───────── voice ───────── */
 const VO={map:{},on:false,el:null,q:[],busy:false,cur:null,unl:false,capT:0};
@@ -4424,7 +4425,7 @@ function openDemo(i,quiet){
 }
 function renderChips(){
  const e=ex();
- $('t33DemoChips').innerHTML=`<span class="t33-chip">${esc(targetTxt(e))}</span>`+(e.weighted?`<span class="t33-chip t33-kg"><button data-kg="-1">−</button><b>${esc(fmtKg(e.currentKg||0))}</b><button data-kg="1">＋</button></span>`:'')+(e.lastTxt?`<span class="t33-chip t33-dim">上次 ${esc(e.lastTxt)}</span>`:'');
+ $('t33DemoChips').innerHTML=`<span class="t33-chip">${esc(targetTxt(e))}</span>`+(e.weighted?`<span class="t33-chip t33-kg"><button data-kg="-1">−</button><b>${esc(fmtKg(e.currentKg||0))}</b><button data-kg="1">＋</button></span>`:'')+(e.lastTxt?`<span class="t33-chip t33-dim">上次 ${esc(e.lastTxt)}</span>`:'')+(e.upHint&&e.currentKg>(e.upFrom||0)?`<span class="t33-chip t33-up">💪 上次全部做足，今次試 ${esc(fmtKg(e.currentKg))}</span>`:'');
 }
 function renderDemoBtns(){
  const e=ex(),ct=canTrack(e);
@@ -4758,6 +4759,7 @@ startWorkout=function(day){
  S.day=day;S.startTime=Date.now();S.activeIdx=null;S.cameraOn=false;S.paused=false;
  const lifts=getStore().lifts||{};
  S.exercises=WORKOUTS[day].map(e=>{const prev=lastLift(lifts,e.id);return{...e,targetSets:e.sets,targetReps:e.defaultReps,setsLog:Array(e.sets).fill(null).map(()=>({done:false,reps:0})),currentReps:0,completed:false,currentKg:prev&&prev.kg!=null?prev.kg:(e.defaultKg||0),lastTxt:prev?prev.txt:''};});
+ S.exercises.forEach(e=>{const kg=upSuggest(lifts,e);if(kg!=null){e.upFrom=e.currentKg;e.currentKg=kg;e.upHint=true;}});
  open();vUnlock();
  say(TX.welcome(meta.zh),{now:true});
  setTimeout(warmVoice,4000);
@@ -4766,6 +4768,20 @@ startWorkout=function(day){
  setTimeout(()=>{if(!T.open)return;const n=firstOpen();       // after a resume restores the sets
   if(T.phase==='plan')showPlan();else if(T.phase==='demo'&&ex()&&ex().completed){if(n<0)showPlan();else openDemo(n);}},700);
 };
+/* v34-3: gentle weight progression. If last time every set of a dumbbell move reached its target reps,
+   start this time 1 kg heavier (they can still press − ). Never above 12 kg, the family's dumbbell limit. */
+function upSuggest(lifts,e){
+ try{
+  if(!e||!e.weighted||e.isMax||isTimeEx(e))return null;
+  const a=lifts&&lifts[e.id];if(!a||!a.length)return null;
+  const last=a[a.length-1],ss=(last.sets||[]).filter(x=>x&&x.reps>0);
+  if(ss.length<(e.sets||1))return null;
+  const kg=Math.max(...ss.map(x=>+x.kg||0));if(!(kg>0)||kg>=12)return null;
+  const goal=e.defaultReps||0;if(!goal||!ss.every(x=>x.reps>=goal))return null;
+  if(Date.now()-(last.t||0)>21*864e5)return null;   // long break: keep the same weight
+  return Math.min(12,Math.round((kg+1)*2)/2);
+ }catch(x){return null;}
+}
 /* v34-2: after the first workout starts, quietly save every recorded voice clip on the phone (about 15 MB, once),
    so counting and cues play without delay and still work with no signal. */
 function warmVoice(){

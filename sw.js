@@ -1,6 +1,6 @@
 // IRONFORM service worker: lets the app open offline. The page itself is fetched fresh when online,
 // so a new version on GitHub Pages reaches every phone. Sync requests to Google are never touched.
-const CACHE = 'ironform-v34-2';
+const CACHE = 'ironform-v34-3';
 const MPCACHE = 'ironform-mp-1400';
 const VOICECACHE = 'ironform-voice-1'; // recorded voice clips: names never change, so they are kept across app versions
 // Cleanup below touches only caches named ironform-*, so other apps on bryan829bc.github.io keep their offline copies.
